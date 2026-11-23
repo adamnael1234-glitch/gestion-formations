@@ -12,8 +12,8 @@ export function creerFormation(data) {
 export function modifierFormation(id, data) {
   return api.put(`/formations/${id}/`, data)
 }
-export function supprimerFormation(id) {
-  return api.delete(`/formations/${id}/`)
+export function supprimerFormation(id, force = false) {
+  return api.delete(`/formations/${id}/`, { params: force ? { force: 'true' } : {} })
 }
 export function participantsFormation(id) {
   return api.get(`/formations/${id}/participants/`)

@@ -6,6 +6,7 @@ from rest_framework import serializers
 from .models import (
     Formateur, Formation,
     Participant, Inscription, Presence,
+    peut_etre_supprimee,
 )
 
 
@@ -36,6 +37,10 @@ class FormationSerializer(serializers.ModelSerializer):
     )
     nb_inscrits_actifs = serializers.IntegerField(read_only=True)
     places_disponibles = serializers.IntegerField(read_only=True)
+    supprimable = serializers.SerializerMethodField()
+    raison_non_supprimable = serializers.SerializerMethodField()
+    nb_inscriptions = serializers.SerializerMethodField()
+    nb_presences = serializers.SerializerMethodField()
 
     class Meta:
         model = Formation
@@ -43,8 +48,37 @@ class FormationSerializer(serializers.ModelSerializer):
             'id', 'titre', 'description', 'duree', 'date_debut', 'date_fin',
             'capacite', 'statut', 'formateurs', 'formateurs_ids',
             'nb_inscrits_actifs', 'places_disponibles',
+            'supprimable', 'raison_non_supprimable', 'nb_inscriptions', 'nb_presences',
         ]
-        read_only_fields = ['id', 'nb_inscrits_actifs', 'places_disponibles']
+        read_only_fields = [
+            'id', 'nb_inscrits_actifs', 'places_disponibles',
+            'supprimable', 'raison_non_supprimable', 'nb_inscriptions', 'nb_presences',
+        ]
+
+    def _counts(self, obj):
+        cached = getattr(obj, '_delete_counts', None)
+        if cached is not None:
+            return cached
+        nb_inscriptions = getattr(obj, 'nb_inscriptions', None)
+        nb_presences = getattr(obj, 'nb_presences', None)
+        if nb_inscriptions is None:
+            nb_inscriptions = obj.inscriptions.count()
+        if nb_presences is None:
+            nb_presences = Presence.objects.filter(inscription__formation=obj).count()
+        obj._delete_counts = (nb_inscriptions, nb_presences)
+        return obj._delete_counts
+
+    def get_supprimable(self, obj):
+        return peut_etre_supprimee(obj)[0]
+
+    def get_raison_non_supprimable(self, obj):
+        return peut_etre_supprimee(obj)[1]
+
+    def get_nb_inscriptions(self, obj):
+        return self._counts(obj)[0]
+
+    def get_nb_presences(self, obj):
+        return self._counts(obj)[1]
 
     def validate_capacite(self, value):
         if value is not None and value <= 0:

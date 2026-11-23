@@ -185,6 +185,38 @@ export const textes = {
     ar: 'لا يوجد مشاركون مسجلون في هذا التكوين.',
   },
   'balance.inscrireParticipants': { fr: 'Inscrire des participants', ar: 'تسجيل مشاركين' },
+
+  'formation.supprimerTitre': { fr: 'Supprimer la formation', ar: 'حذف التكوين' },
+  'formation.supprimerVide': {
+    fr: 'Supprimer cette formation ? Cette action est irréversible.',
+    ar: 'حذف هذا التكوين؟ هذا الإجراء لا رجعة فيه.',
+  },
+  'formation.supprimerAvecDonnees': {
+    fr: 'contient',
+    ar: 'يحتوي على',
+  },
+  'formation.inscriptionsEtPresences': {
+    fr: 'inscriptions et',
+    ar: 'تسجيلات و',
+  },
+  'formation.presencesSerontSupprimees': {
+    fr: 'présences. Elles seront supprimées définitivement avec la formation.',
+    ar: 'حضور. سيتم حذفها نهائيًا مع التكوين.',
+  },
+  'formation.jeComprends': {
+    fr: 'Je comprends que ces données seront définitivement supprimées.',
+    ar: 'أفهم أن هذه البيانات سيتم حذفها نهائيًا.',
+  },
+  'formation.nonSupprimable': {
+    fr: 'Suppression impossible pour cette formation.',
+    ar: 'لا يمكن حذف هذا التكوين.',
+  },
+  'formation.annulerFormation': { fr: 'Annuler la formation', ar: 'إلغاء التكوين' },
+  'formation.confirmerAnnulation': {
+    fr: 'Annuler cette formation ? Elle ne pourra plus recevoir d’inscriptions.',
+    ar: 'إلغاء هذا التكوين؟ لن يقبل تسجيلات جديدة.',
+  },
+  'message.formationAnnulee': { fr: 'Formation annulée.', ar: 'تم إلغاء التكوين.' },
 }
 
 export function texte(cle, langue = 'fr') {

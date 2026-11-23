@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from .models import (
     Formateur, Formation, Participant, Inscription, Presence,
+    peut_etre_supprimee,
 )
 from .serializers import (
     FormateurSerializer, FormationSerializer, ParticipantSerializer,
@@ -43,7 +44,10 @@ class FormateurViewSet(viewsets.ModelViewSet):
 # ---------- Formations ----------
 
 class FormationViewSet(viewsets.ModelViewSet):
-    queryset = Formation.objects.prefetch_related('formateurs').all()
+    queryset = Formation.objects.annotate(
+        nb_inscriptions=Count('inscriptions', distinct=True),
+        nb_presences=Count('inscriptions__presences', distinct=True),
+    ).prefetch_related('formateurs').all()
     serializer_class = FormationSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = {
@@ -57,17 +61,41 @@ class FormationViewSet(viewsets.ModelViewSet):
 
     def destroy(self, request, *args, **kwargs):
         formation = self.get_object()
-        aujourd_hui = timezone.localdate()
-        if formation.statut != 'planifiee' or formation.date_debut <= aujourd_hui:
-            return erreur(
-                "Cette formation ne peut pas être supprimée : elle a déjà commencé "
-                "ou n'est plus au statut 'planifiée'."
+
+        # Regle centrale : jamais de suppression physique si en_cours / terminee
+        ok, raison = peut_etre_supprimee(formation)
+        if not ok:
+            return Response(
+                {'detail': raison, 'code': 'formation_non_supprimable'},
+                status=status.HTTP_409_CONFLICT,
             )
-        if formation.inscriptions.filter(statut='active').exists():
-            return erreur(
-                "Cette formation ne peut pas être supprimée : elle contient des "
-                "inscriptions actives. Annulez-les d'abord."
+
+        nb_inscriptions = formation.inscriptions.count()
+        nb_presences = Presence.objects.filter(inscription__formation=formation).count()
+
+        # Des donnees existent -> suppression seulement avec confirmation explicite
+        force = request.query_params.get('force', '').lower() in ('1', 'true', 'yes')
+        if (nb_inscriptions or nb_presences) and not force:
+            return Response(
+                {
+                    'detail': (
+                        f"Cette formation contient {nb_inscriptions} inscription(s) "
+                        f"et {nb_presences} présence(s). Confirmez la suppression "
+                        "définitive pour continuer."
+                    ),
+                    'code': 'confirmation_force_requise',
+                    'nb_inscriptions': nb_inscriptions,
+                    'nb_presences': nb_presences,
+                },
+                status=status.HTTP_409_CONFLICT,
             )
+
+        if nb_inscriptions or nb_presences:
+            # CASCADE : affectations + inscriptions + presences, en une transaction
+            with transaction.atomic():
+                formation.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
         return super().destroy(request, *args, **kwargs)
 
     @action(detail=True, methods=['get'], url_path='participants')

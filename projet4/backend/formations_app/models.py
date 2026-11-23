@@ -108,6 +108,21 @@ class Inscription(models.Model):
         return f"{self.participant} - {self.formation} ({self.statut})"
 
 
+def peut_etre_supprimee(formation):
+    """Source unique de verite pour la suppression d'une formation.
+
+    Retourne (supprimable, raison) :
+    - 'planifiee' / 'annulee'  -> supprimable (avec force=true si des donnees existent)
+    - 'en_cours' / 'terminee'  -> JAMAIS supprimable physiquement.
+    """
+    if formation.statut in ('en_cours', 'terminee'):
+        return False, (
+            "Cette formation est en cours ou terminée : sa suppression physique "
+            "est interdite. Annulez-la d'abord ou archivez-la."
+        )
+    return True, ''
+
+
 class Presence(models.Model):
     inscription = models.ForeignKey(Inscription, on_delete=models.CASCADE, related_name='presences')
     date_seance = models.DateField()
