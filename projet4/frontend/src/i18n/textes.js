@@ -152,7 +152,7 @@ export const textes = {
 
   'vide.aucuneFormation': { fr: 'Aucune formation trouvée.', ar: 'لم يتم العثور على تكوين.' },
   'vide.aucunFormateur': { fr: 'Aucun formateur trouvé.', ar: 'لم يتم العثور على مكون.' },
-  'vide.aucunParticipant': { fr: 'Aucun participant trouvé.', ar: 'لم يتم العثور على مشارك.' },
+  'vide.aucunParticipant': { fr: 'Aucun participant trouvé.', ar: 'لا يوجد مشارك مطابق' },
   'vide.aucuneFormationAssignee': { fr: 'Aucune formation assignée.', ar: 'لا توجد تكوينات مسندة.' },
   'vide.aucunInscrit': { fr: 'Aucun participant inscrit.', ar: 'لا يوجد مشاركون مسجلون.' },
   'vide.aucunInscritActif': { fr: 'Aucun inscrit actif.', ar: 'لا يوجد مسجلون نشطون.' },

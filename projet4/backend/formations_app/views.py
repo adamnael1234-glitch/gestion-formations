@@ -17,6 +17,7 @@ from .serializers import (
     FormateurSerializer, FormationSerializer, ParticipantSerializer,
     InscriptionSerializer, PresenceSerializer,
 )
+from .utils import ids_correspondants, participant_repond_a_la_recherche
 
 
 def erreur(message, http_status=status.HTTP_400_BAD_REQUEST):
@@ -138,9 +139,19 @@ class ParticipantViewSet(viewsets.ModelViewSet):
     queryset = Participant.objects.all()
     serializer_class = ParticipantSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    search_fields = ['nom', 'email']
+    # Recherche geree dans get_queryset() : normalisee (casse/accents),
+    # multi-mots AND, nom complet dans les deux ordres, tous champs.
+    search_fields = []
     ordering_fields = ['nom', 'prenom', 'email']
     ordering = ['nom', 'prenom']
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        query = self.request.query_params.get('search', '')
+        ids = ids_correspondants(qs, query, participant_repond_a_la_recherche)
+        if ids is not None:
+            qs = qs.filter(id__in=ids)
+        return qs
 
     @action(detail=True, methods=['get'], url_path='taux-presence')
     def taux_presence(self, request, pk=None):
