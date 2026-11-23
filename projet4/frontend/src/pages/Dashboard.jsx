@@ -11,6 +11,7 @@ import Bilingue from '../components/Bilingue'
 import { SeparateurZellige } from '../components/Motifs'
 import { texte } from '../i18n/textes'
 import { formatDate } from '../utils/format'
+import { BALANCE_COLORS, getFormationStats } from '../utils/balance'
 import { messageErreur } from '../api/axios'
 
 const fonctions = [
@@ -24,6 +25,7 @@ export default function Dashboard() {
   const [formations, setFormations] = useState([])
   const [loading, setLoading] = useState(true)
   const [erreur, setErreur] = useState('')
+  const formationStats = getFormationStats(stats?.repartition_participants_par_formation || [])
 
   useEffect(() => {
     Promise.all([
@@ -102,6 +104,45 @@ export default function Dashboard() {
               </div>
             ))}
           </div></div>
+        </div>
+      </div>
+
+      <div className="card shadow-sm mb-4">
+        <div className="card-header d-flex justify-content-between align-items-center gap-2">
+          <strong><Bilingue cle="balance.titre" className="bilingue-inline" /></strong>
+        </div>
+        <div className="card-body">
+          <div className="row g-3">
+            {formationStats.map(f => {
+              const pct = Math.min(100, Math.max(0, f.taux))
+              const color = BALANCE_COLORS[f.status]
+              return (
+                <div className="col-md-6 col-xl-4" key={f.id}>
+                  <div className="border rounded p-2 h-100">
+                    <div className="d-flex justify-content-between align-items-center mb-1">
+                      <strong className="small text-truncate" style={{ maxWidth: '75%' }}>{f.titre}</strong>
+                      <span
+                        className="badge"
+                        style={{ backgroundColor: color, color: f.status === 'low' || f.status === 'full' ? '#3B2A1A' : '#fff' }}
+                      >
+                        {f.inscrits}/{f.capacite}
+                      </span>
+                    </div>
+                    <div className="progress" style={{ height: 8 }}>
+                      <div className="progress-bar" style={{ width: `${pct}%`, backgroundColor: color }} />
+                    </div>
+                    <small className="text-muted">
+                      <Bilingue cle={`balance.${f.status === 'empty' ? 'vide' : f.status === 'low' ? 'faible' : f.status === 'full' ? 'presqueComplet' : f.status === 'overbooked' ? 'surcapacite' : 'equilibre'}`} inline />
+                      {' · '}{f.taux} %
+                    </small>
+                  </div>
+                </div>
+              )
+            })}
+            {formationStats.length === 0 && (
+              <div className="col-12 text-muted"><Bilingue cle="balance.aucuneFormation" /></div>
+            )}
+          </div>
         </div>
       </div>
 

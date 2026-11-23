@@ -9,6 +9,9 @@ export function detailInscription(id) {
 export function creerInscription(data) {
   return api.post('/inscriptions/', data)
 }
+export function modifierInscription(id, data) {
+  return api.patch(`/inscriptions/${id}/`, data)
+}
 export function annulerInscription(id) {
   return api.post(`/inscriptions/${id}/annuler/`)
 }

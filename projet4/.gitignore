@@ -14,3 +14,4 @@ backend/db.sqlite3
 # Artefacts locaux
 *.zip
 error_log.txt
+logs/

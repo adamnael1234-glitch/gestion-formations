@@ -153,7 +153,12 @@ export default function ParticipantList() {
               <div className="col-md-6" key={champ.nom}>
                 <label className="form-label"><Bilingue cle={champ.cle} inline />{champ.nom === 'email' ? ' *' : ''}</label>
                 <input
-                  className="form-control" value={form[champ.nom]}
+                  className="form-control"
+                  type={champ.nom === 'email' ? 'email' : 'text'}
+                  required={champ.nom === 'email'}
+                  pattern={champ.nom === 'telephone' ? '^(\\+212|0)[5-7]\\d{8}$' : undefined}
+                  title={champ.nom === 'telephone' ? 'Ex: 0612345678 ou +212612345678' : undefined}
+                  value={form[champ.nom]}
                   onChange={e => setForm({ ...form, [champ.nom]: e.target.value })}
                 />
                 {erreurs[champ.nom] && <div className="text-danger small">{erreurs[champ.nom].join(' ')}</div>}

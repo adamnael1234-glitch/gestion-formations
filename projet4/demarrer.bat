@@ -1,4 +1,8 @@
 @echo off
-setlocal
-powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0demarrer.ps1" %*
-if errorlevel 1 pause
+cd /d "%~dp0"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0demarrer.ps1"
+if errorlevel 1 (
+    echo.
+    echo [ERREUR] Le demarrage a echoue. Lisez le message ci-dessus.
+    pause
+)

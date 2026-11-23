@@ -1,12 +1,18 @@
 from django.db import models
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
+
+phone_regex = RegexValidator(
+    regex=r'^(?:\+212|0)[5-7]\d{8}$',
+    message="Le numéro de téléphone doit être un numéro marocain valide "
+            "(ex: 0612345678 ou +212612345678).",
+)
 
 
 class Formateur(models.Model):
     nom = models.CharField(max_length=100)
     prenom = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    telephone = models.CharField(max_length=20, blank=True)
+    telephone = models.CharField(max_length=20, blank=True, validators=[phone_regex])
     specialite = models.CharField(max_length=150, blank=True)
 
     class Meta:
@@ -73,7 +79,7 @@ class Participant(models.Model):
     nom = models.CharField(max_length=100)
     prenom = models.CharField(max_length=100)
     email = models.EmailField(unique=True)
-    telephone = models.CharField(max_length=20, blank=True)
+    telephone = models.CharField(max_length=20, blank=True, validators=[phone_regex])
     organisme = models.CharField(max_length=150, blank=True)
 
     class Meta:

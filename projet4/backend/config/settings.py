@@ -114,6 +114,10 @@ CORS_ALLOWED_ORIGIN_REGEXES = [
 ]
 CORS_ALLOW_CREDENTIALS = True
 
+# Dev uniquement : autorise tous les origines (évite les "Network Error" CORS)
+if DEBUG:
+    CORS_ALLOW_ALL_ORIGINS = True
+
 REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'formations_app.pagination.StandardResultsSetPagination',
     'DEFAULT_FILTER_BACKENDS': [

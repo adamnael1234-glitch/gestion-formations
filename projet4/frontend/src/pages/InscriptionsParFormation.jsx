@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { detailFormation, participantsFormation, placesFormation } from '../api/formationService'
-import { annulerInscription } from '../api/inscriptionService'
+import { Modal, Button } from 'react-bootstrap'
+import { detailFormation, participantsFormation, placesFormation, listerFormations } from '../api/formationService'
+import { listerParticipants } from '../api/participantService'
+import { annulerInscription, modifierInscription } from '../api/inscriptionService'
 import Loader from '../components/Loader'
 import Alert from '../components/Alert'
 import ConfirmModal from '../components/ConfirmModal'
@@ -20,6 +22,11 @@ export default function InscriptionsParFormation() {
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
   const [aAnnuler, setAAnnuler] = useState(null)
+  const [edition, setEdition] = useState(null) // { inscription_id, participant_id, formation_id }
+  const [tousParticipants, setTousParticipants] = useState([])
+  const [toutesFormations, setToutesFormations] = useState([])
+  const [erreursEdition, setErreursEdition] = useState({})
+  const [savingEdition, setSavingEdition] = useState(false)
 
   const charger = () => {
     setLoading(true)
@@ -38,6 +45,51 @@ export default function InscriptionsParFormation() {
   }
 
   useEffect(() => { charger() }, [id]) // eslint-disable-line
+
+  const ouvrirEdition = (p) => {
+    setEdition({
+      inscription_id: p.inscription_id,
+      participant_id: p.participant.id,
+      formation_id: Number(id),
+      label: `${p.participant.prenom} ${p.participant.nom}`,
+    })
+    setErreursEdition({})
+    if (tousParticipants.length === 0) {
+      listerParticipants({ page_size: 200 })
+        .then(r => setTousParticipants(r.data.results || []))
+        .catch(() => {})
+    }
+    if (toutesFormations.length === 0) {
+      listerFormations({ page_size: 200, ordering: 'date_debut' })
+        .then(r => setToutesFormations(r.data.results || []))
+        .catch(() => {})
+    }
+  }
+
+  const sauvegarderEdition = async () => {
+    setSavingEdition(true)
+    setErreursEdition({})
+    setErreur('')
+    try {
+      await modifierInscription(edition.inscription_id, {
+        participant_id: Number(edition.participant_id),
+        formation_id: Number(edition.formation_id),
+      })
+      setSucces('Inscription modifiée avec succès.')
+      setEdition(null)
+      charger()
+    } catch (e) {
+      const errs = e.response?.data
+      if (errs && typeof errs === 'object' && !errs.detail) {
+        setErreursEdition(errs)
+      } else {
+        setErreur(messageErreur(e))
+        setEdition(null)
+      }
+    } finally {
+      setSavingEdition(false)
+    }
+  }
 
   const confirmerAnnulation = async () => {
     try {
@@ -102,15 +154,67 @@ export default function InscriptionsParFormation() {
                 <td>{p.participant.organisme || '—'}</td>
                 <td>{formatDate(p.date_inscription)}</td>
                 <td>
-                  <button className="btn btn-sm btn-outline-danger" onClick={() => setAAnnuler(p)}>
-                    {texte('common.annuler')}
-                  </button>
+                  <div className="d-flex gap-2">
+                    <button className="btn btn-sm btn-outline-primary" onClick={() => ouvrirEdition(p)}>
+                      {texte('common.modifier')}
+                    </button>
+                    <button className="btn btn-sm btn-outline-danger" onClick={() => setAAnnuler(p)}>
+                      {texte('common.annuler')}
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      <Modal show={!!edition} onHide={() => setEdition(null)}>
+        <Modal.Header closeButton>
+          <Modal.Title>{texte('common.modifier')} — {edition?.label}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          {erreursEdition.detail && <Alert type="danger" message={erreursEdition.detail} />}
+          <div className="mb-3">
+            <label className="form-label"><Bilingue cle="champ.participant" inline /> *</label>
+            <select
+              className="form-select"
+              value={edition?.participant_id || ''}
+              onChange={e => setEdition({ ...edition, participant_id: e.target.value })}
+            >
+              {tousParticipants.map(p => (
+                <option key={p.id} value={p.id}>{p.prenom} {p.nom} ({p.email})</option>
+              ))}
+            </select>
+            {erreursEdition.participant_id && <div className="text-danger small">{erreursEdition.participant_id.join(' ')}</div>}
+          </div>
+          <div className="mb-3">
+            <label className="form-label"><Bilingue cle="champ.formation" inline /> *</label>
+            <select
+              className="form-select"
+              value={edition?.formation_id || ''}
+              onChange={e => setEdition({ ...edition, formation_id: e.target.value })}
+            >
+              {toutesFormations.map(f => {
+                const pleine = f.places_disponibles === 0 && Number(f.id) !== Number(edition?.formation_id)
+                const fermee = ['terminee', 'annulee'].includes(f.statut) && Number(f.id) !== Number(edition?.formation_id)
+                return (
+                  <option key={f.id} value={f.id} disabled={pleine || fermee}>
+                    {f.titre}{pleine ? ' — COMPLETE' : fermee ? ` — ${f.statut}` : ''}
+                  </option>
+                )
+              })}
+            </select>
+            {erreursEdition.formation_id && <div className="text-danger small">{erreursEdition.formation_id.join(' ')}</div>}
+          </div>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setEdition(null)}>{texte('common.annuler')}</Button>
+          <Button variant="primary" onClick={sauvegarderEdition} disabled={savingEdition || !edition?.participant_id || !edition?.formation_id}>
+            {savingEdition ? texte('form.enregistrement') : texte('common.enregistrer')}
+          </Button>
+        </Modal.Footer>
+      </Modal>
 
       <ConfirmModal
         show={!!aAnnuler}

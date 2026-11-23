@@ -235,10 +235,10 @@ a:hover {
 
 .sidebar {
   position: relative;
-  width: 292px;
+  width: 280px;
   min-height: 100vh;
-  flex: 0 0 292px;
-  overflow: hidden;
+  flex: 0 0 280px;
+  overflow: visible;
   color: #FFF6DC;
   background:
     linear-gradient(155deg, rgba(255,255,255,.12), transparent 30%),
@@ -958,5 +958,147 @@ button:focus-visible {
 
   .navbar-date {
     display: none;
+  }
+}
+
+/* ---------- Sidebar repliable / Navigation Rail Premium (desktop) ---------- */
+
+.sidebar-toggle-float {
+  position: absolute;
+  right: -16px;
+  top: 22px;
+  z-index: 100;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, .08);
+  background: #FFFDF6;
+  color: var(--couleur-primaire);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .28);
+  transition: transform .3s cubic-bezier(.4, 0, .2, 1), background var(--transition);
+}
+
+.sidebar-toggle-float:hover {
+  background: #FFF6DC;
+}
+
+.sidebar-flyout {
+  display: none;
+}
+
+/* Transitions douces sur les textes */
+.sidebar-brand .bilingue-inline,
+.sidebar-label {
+  transition: opacity .2s ease-in-out, max-width .3s ease-in-out;
+  overflow: hidden;
+  max-width: 220px;
+}
+
+@media (min-width: 992px) {
+  .sidebar {
+    transition: width .3s cubic-bezier(.4, 0, .2, 1), flex-basis .3s cubic-bezier(.4, 0, .2, 1);
+  }
+
+  .sidebar.sidebar-collapsed {
+    width: 80px;
+    flex: 0 0 80px;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-inner {
+    padding: 18px 12px 14px;
+    align-items: stretch;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-brand {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0 14px;
+    border-bottom: none;
+    margin-bottom: 10px;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-brand .bilingue-inline {
+    opacity: 0;
+    max-width: 0;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-nav {
+    gap: 4px;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-link {
+    height: 48px;
+    min-height: 48px;
+    justify-content: center;
+    gap: 0;
+    padding: 0 12px;
+    border-radius: 12px;
+    position: relative;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
+    line-height: 1;
+    background: transparent;
+    flex: 0 0 auto;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-link.active .sidebar-icon {
+    background: transparent;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-label {
+    opacity: 0;
+    max-width: 0;
+    width: 0;
+    visibility: hidden;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-footer {
+    display: none;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-link.active::before {
+    left: -12px;
+    width: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--blanc-casse);
+  }
+
+  /* Flyout label au survol (rail uniquement) */
+  .sidebar.sidebar-collapsed .sidebar-flyout {
+    display: block;
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%) translateX(-6px);
+    background: #2A0F14;
+    color: #FFF6DC;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    border: 1px solid rgba(232, 199, 102, .55);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .35);
+    transition: opacity .18s ease-in-out, transform .18s ease-in-out, visibility .18s;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-link:hover .sidebar-flyout,
+  .sidebar.sidebar-collapsed .sidebar-link:focus-visible .sidebar-flyout {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(-50%) translateX(0);
   }
 }

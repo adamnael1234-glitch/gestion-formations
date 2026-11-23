@@ -1,6 +1,6 @@
 from datetime import date
 from django.db import transaction  # <-- ZDna hadi
-from django.db.models import Count, Q, IntegerField, Case, When, Value
+from django.db.models import Count, Q
 from django.utils import timezone
 from django_filters import FilterSet, NumberFilter
 from django_filters.rest_framework import DjangoFilterBackend
@@ -157,22 +157,29 @@ class InscriptionViewSet(viewsets.ModelViewSet):
     ordering = ['-date_inscription']
 
     def _resoudre_participant(self, request):
+        """Retourne (participant_ou_None, serializer_participant_ou_None, erreur).
+
+        Pour un nouveau participant, on valide les données mais on NE SAUVE PAS
+        encore : la création est différée jusqu'après toutes les règles métier,
+        pour éviter les participants orphelins en cas d'erreur (transaction).
+        """
         participant_data = request.data.get('participant')
         if isinstance(participant_data, dict):
+            # Création à la volée : l'email doit être strictement unique (R1)
             email = str(participant_data.get('email') or '').strip().lower()
             if email and Participant.objects.filter(email__iexact=email).exists():
-                return None, erreur("Cet email est déjà utilisé par un autre participant.")
+                return None, None, erreur("Cet email est déjà utilisé par un autre participant.")
             serializer = ParticipantSerializer(data=participant_data)
             if not serializer.is_valid():
-                return None, Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-            return serializer.save(), None
+                return None, None, Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+            return None, serializer, None
 
         try:
-            return Participant.objects.get(pk=request.data.get('participant_id')), None
+            return Participant.objects.get(pk=request.data.get('participant_id')), None, None
         except (Participant.DoesNotExist, TypeError, ValueError):
-            return None, erreur("participant_id et formation_id valides sont requis.")
+            return None, None, erreur("participant_id et formation_id valides sont requis.")
 
-    @transaction.atomic  # <--- ZDna hadi bach ila l'formation m3emra, l'participant maytsawbch f base
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         formation_id = request.data.get('formation_id')
         try:
@@ -180,26 +187,42 @@ class InscriptionViewSet(viewsets.ModelViewSet):
         except (Formation.DoesNotExist, TypeError, ValueError):
             return erreur("participant_id et formation_id valides sont requis.")
 
-        participant, err = self._resoudre_participant(request)
+        participant, participant_serializer, err = self._resoudre_participant(request)
         if err is not None:
             return err
 
-        existante = Inscription.objects.filter(formation=formation, participant=participant).first()
-        if existante is not None:
-            if existante.statut == 'active':
-                return erreur("Ce participant est déjà inscrit à cette formation.")
-            if formation.statut in ('terminee', 'annulee'):
-                return erreur(
-                    f"Impossible de réactiver l'inscription : la formation est "
-                    f"{formation.get_statut_display().lower()}."
-                )
-            actives = formation.inscriptions.filter(statut='active').count()
-            if actives >= formation.capacite:
-                return erreur("Cette formation est complète (capacité atteinte).")
-            existante.statut = 'active'
-            existante.save(update_fields=['statut'])
-            serializer = self.get_serializer(existante)
-            return Response(serializer.data, status=status.HTTP_200_OK)
+        # R4 : doublon / réactivation (uniquement pour un participant existant)
+        if participant is not None:
+            existante = Inscription.objects.filter(formation=formation, participant=participant).first()
+            if existante is not None:
+                if existante.statut == 'active':
+                    return erreur("Ce participant est déjà inscrit à cette formation.")
+                # R4 : réactiver l'inscription annulée au lieu d'en créer une nouvelle
+                if formation.statut in ('terminee', 'annulee'):
+                    return erreur(
+                        f"Impossible de réactiver l'inscription : la formation est "
+                        f"{formation.get_statut_display().lower()}."
+                    )
+                actives = formation.inscriptions.filter(statut='active').count()
+                if actives >= formation.capacite:
+                    return erreur("Cette formation est complète (capacité atteinte).")
+                existante.statut = 'active'
+                existante.save(update_fields=['statut'])
+                serializer = self.get_serializer(existante)
+                return Response(serializer.data, status=status.HTTP_200_OK)
+
+        # R6 + R5 : vérifiées AVANT de créer le participant (pas d'orphelin)
+        if formation.statut in ('terminee', 'annulee'):
+            return erreur(
+                f"Impossible d'inscrire : la formation est {formation.get_statut_display().lower()}."
+            )
+        actives = formation.inscriptions.filter(statut='active').count()
+        if actives >= formation.capacite:
+            return erreur("Cette formation est complète (capacité atteinte).")
+
+        # Tout est validé : on peut créer le participant à la volée si besoin
+        if participant is None:
+            participant = participant_serializer.save()
 
         serializer = self.get_serializer(data={
             'participant_id': participant.id,
@@ -307,8 +330,28 @@ class StatistiquesView(APIView):
                 date_inscription__gte=debut, date_inscription__lt=fin
             ).count()
 
+        # Répartition des participants par formation (équilibre / balance)
+        repartition = []
+        for f in formations.annotate(nb=Count('inscriptions', filter=Q(inscriptions__statut='active'))):
+            repartition.append({
+                'id': f.id,
+                'titre': f.titre,
+                'statut': f.statut,
+                'capacite': f.capacite,
+                'nb_participants': f.nb,
+                'places_disponibles': max(0, f.capacite - f.nb),
+                'taux_remplissage': round((f.nb / f.capacite) * 100, 2) if f.capacite else 0.0,
+            })
+        repartition.sort(key=lambda x: x['nb_participants'], reverse=True)
+
         return Response({
+            'repartition_participants_par_formation': repartition,
             'total_formations': formations.count(),
+            'participants_non_affectes': Participant.objects.annotate(
+                nb_inscriptions_actives=Count(
+                    'inscriptions', filter=Q(inscriptions__statut='active')
+                )
+            ).filter(nb_inscriptions_actives=0).count(),
             'formations_par_statut': formations_par_statut,
             'total_formateurs': Formateur.objects.count(),
             'total_participants': Participant.objects.count(),

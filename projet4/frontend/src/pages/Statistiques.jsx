@@ -10,6 +10,7 @@ import StatCard from '../components/StatCard'
 import PageHeader from '../components/PageHeader'
 import Bilingue from '../components/Bilingue'
 import { texte } from '../i18n/textes'
+import { BALANCE_COLORS, getFormationStats, getGlobalFillRate } from '../utils/balance'
 import { messageErreur } from '../api/axios'
 
 const COULEURS_STATUT = {
@@ -37,6 +38,16 @@ export default function Statistiques() {
   }))
   const dataMois = Object.entries(stats.inscriptions_par_mois || {}).map(([name, value]) => ({ name, value }))
   const jauge = [{ name: 'taux', value: stats.taux_presence_global, fill: '#1B7A43' }]
+  const formationStats = getFormationStats(stats.repartition_participants_par_formation || [])
+  const formationsVides = formationStats.filter(f => f.status === 'empty').length
+  const tauxRemplissageGlobal = getGlobalFillRate(formationStats)
+  const statutEquilibre = status => ({
+    empty: 'vide',
+    low: 'faible',
+    ok: 'equilibre',
+    full: 'presqueComplet',
+    overbooked: 'surcapacite',
+  })[status] || 'equilibre'
 
   return (
     <div>
@@ -47,6 +58,82 @@ export default function Statistiques() {
         <div className="col-md-3"><StatCard titre={<Bilingue cle="dashboard.totalFormateurs" className="bilingue-inline" />} valeur={stats.total_formateurs} icon="♙" couleur="info" /></div>
         <div className="col-md-3"><StatCard titre={<Bilingue cle="dashboard.totalParticipants" className="bilingue-inline" />} valeur={stats.total_participants} icon="☰" couleur="success" /></div>
         <div className="col-md-3"><StatCard titre={<Bilingue cle="dashboard.inscriptionsActives" className="bilingue-inline" />} valeur={stats.total_inscriptions_actives} icon="✎" couleur="warning" /></div>
+      </div>
+
+      <div className="card shadow-sm mb-4">
+        <div className="card-header">
+          <strong><Bilingue cle="balance.titre" className="bilingue-inline" /></strong>
+        </div>
+        <div className="card-body">
+          <div className="row g-3 mb-4">
+            <div className="col-6 col-lg-3">
+              <div className="border rounded p-3 h-100">
+                <div className="small text-muted"><Bilingue cle="balance.totalFormations" inline /></div>
+                <strong className="fs-4">{formationStats.length}</strong>
+              </div>
+            </div>
+            <div className="col-6 col-lg-3">
+              <div className="border rounded p-3 h-100">
+                <div className="small text-muted"><Bilingue cle="balance.formationsVides" inline /></div>
+                <strong className="fs-4">{formationsVides}</strong>
+              </div>
+            </div>
+            <div className="col-6 col-lg-3">
+              <div className="border rounded p-3 h-100">
+                <div className="small text-muted"><Bilingue cle="balance.tauxGlobal" inline /></div>
+                <strong className="fs-4">{tauxRemplissageGlobal} %</strong>
+              </div>
+            </div>
+            <div className="col-6 col-lg-3">
+              <div className="border rounded p-3 h-100">
+                <div className="small text-muted"><Bilingue cle="balance.participantsNonAffectes" inline /></div>
+                <strong className="fs-4">{stats.participants_non_affectes ?? 0}</strong>
+              </div>
+            </div>
+          </div>
+
+          {formationStats.length === 0 ? (
+            <div className="text-muted"><Bilingue cle="balance.aucuneFormation" /></div>
+          ) : (
+            <div className="row g-3">
+              {formationStats.map(f => {
+                const color = BALANCE_COLORS[f.status]
+                const largeur = Math.min(100, Math.max(0, f.taux))
+                const couleurTexte = f.status === 'low' || f.status === 'full' ? '#3B2A1A' : '#fff'
+                return (
+                  <div className="col-12" key={f.id}>
+                    <div className="border rounded p-3">
+                      <div className="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-2">
+                        <div>
+                          <strong>{f.titre}</strong>
+                          {f.titreAr && <div className="arabe" dir="rtl" lang="ar">{f.titreAr}</div>}
+                        </div>
+                        <span className="badge align-self-start align-self-sm-center" style={{ backgroundColor: color, color: couleurTexte }}>
+                          <Bilingue cle={`balance.${statutEquilibre(f.status)}`} inline />
+                        </span>
+                      </div>
+                      <div
+                        className="progress"
+                        role="progressbar"
+                        aria-label={f.titre}
+                        aria-valuenow={largeur}
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        style={{ height: 10 }}
+                      >
+                        <div className="progress-bar" style={{ width: `${largeur}%`, backgroundColor: color }} />
+                      </div>
+                      <div className="d-flex justify-content-between small text-muted mt-1">
+                        <span>{f.inscrits} / {f.capacite}</span>
+                        <span>{f.capacite > 0 ? `${f.taux} %` : '—'}</span>
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="row g-3 mb-4">
@@ -120,6 +207,7 @@ export default function Statistiques() {
           </div>
         </div>
       </div>
+
     </div>
   )
 }

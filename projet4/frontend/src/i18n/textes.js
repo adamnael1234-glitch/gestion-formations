@@ -168,6 +168,23 @@ export const textes = {
   'stat.totalFormations': { fr: 'Total formations', ar: 'إجمالي التكوينات' },
   'stat.inscrits': { fr: 'Inscrits', ar: 'المسجلون' },
   'stat.inscriptions': { fr: 'Inscriptions', ar: 'التسجيلات' },
+  'stat.repartitionParticipants': { fr: 'Répartition des participants par formation', ar: 'توزيع المشاركين حسب التكوين' },
+  'balance.titre': { fr: 'Équilibre des formations', ar: 'توازن التكوينات' },
+  'balance.totalFormations': { fr: 'Total formations', ar: 'إجمالي التكوينات' },
+  'balance.formationsVides': { fr: 'Formations vides', ar: 'التكوينات الفارغة' },
+  'balance.tauxGlobal': { fr: 'Taux de remplissage global', ar: 'معدل الملء الإجمالي' },
+  'balance.participantsNonAffectes': { fr: 'Participants non affectés', ar: 'المشاركون غير المسجلين' },
+  'balance.vide': { fr: 'Vide', ar: 'فارغة' },
+  'balance.faible': { fr: 'Faible', ar: 'ضعيف' },
+  'balance.equilibre': { fr: 'Équilibré', ar: 'متوازن' },
+  'balance.presqueComplet': { fr: 'Presque complet', ar: 'شبه مكتمل' },
+  'balance.surcapacite': { fr: 'Capacité dépassée', ar: 'تم تجاوز السعة' },
+  'balance.aucuneFormation': { fr: 'Aucune formation à afficher.', ar: 'لا توجد تكوينات لعرضها.' },
+  'balance.formationVide': {
+    fr: 'Cette formation ne compte aucun participant inscrit.',
+    ar: 'لا يوجد مشاركون مسجلون في هذا التكوين.',
+  },
+  'balance.inscrireParticipants': { fr: 'Inscrire des participants', ar: 'تسجيل مشاركين' },
 }
 
 export function texte(cle, langue = 'fr') {

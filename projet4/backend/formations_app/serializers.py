@@ -1,4 +1,6 @@
 from django.db.models import Count, Q
+from django.core.validators import validate_email
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
 from .models import (
@@ -16,7 +18,12 @@ class FormateurSerializer(serializers.ModelSerializer):
         read_only_fields = ['id']
 
     def validate_email(self, value):
-        return value.lower().strip()
+        value = value.lower().strip()
+        try:
+            validate_email(value)
+        except DjangoValidationError:
+            raise serializers.ValidationError("Format d'email invalide.")
+        return value
 
 
 # ---------- Formation ----------
@@ -100,6 +107,10 @@ class ParticipantSerializer(serializers.ModelSerializer):
 
     def validate_email(self, value):
         value = value.lower().strip()
+        try:
+            validate_email(value)
+        except DjangoValidationError:
+            raise serializers.ValidationError("Format d'email invalide.")
         qs = Participant.objects.filter(email__iexact=value)
         if self.instance:
             qs = qs.exclude(pk=self.instance.pk)
@@ -170,6 +181,23 @@ class InscriptionSerializer(serializers.ModelSerializer):
                 raise serializers.ValidationError({
                     'detail': "Cette formation est complète (capacité atteinte)."
                 })
+        elif self.instance is not None:
+            # Mise à jour : ne re-valider que si participant ou formation change
+            participant_change = attrs.get('participant') is not None and attrs['participant'] != self.instance.participant
+            formation_change = attrs.get('formation') is not None and attrs['formation'] != self.instance.formation
+            if participant_change or formation_change:
+                # R6 : formation cible terminée ou annulée
+                if formation.statut in ('terminee', 'annulee'):
+                    raise serializers.ValidationError({
+                        'detail': f"Impossible de modifier : la formation est {formation.get_statut_display().lower()}."
+                    })
+                # R5 : capacité sur la nouvelle formation (hors cette inscription)
+                if participant_change or formation_change:
+                    actives = formation.inscriptions.filter(statut='active').exclude(pk=self.instance.pk).count()
+                    if actives >= formation.capacite:
+                        raise serializers.ValidationError({
+                            'detail': "Cette formation est complète (capacité atteinte)."
+                        })
         return attrs
 
 

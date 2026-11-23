@@ -9,6 +9,7 @@ import PageHeader from '../components/PageHeader'
 import Bilingue from '../components/Bilingue'
 import { texte } from '../i18n/textes'
 import { formatDate } from '../utils/format'
+import { getFormationStats } from '../utils/balance'
 import { messageErreur, extraireErreurs } from '../api/axios'
 
 const PARTICIPANT_VIDE = { nom: '', prenom: '', email: '', telephone: '', organisme: '' }
@@ -40,6 +41,9 @@ export default function InscriptionForm() {
   }, [])
 
   const formation = formations.find(f => String(f.id) === String(formationId))
+  const formationsTriees = getFormationStats(formations)
+    .map(stat => formations.find(f => String(f.id) === String(stat.id)))
+    .filter(Boolean)
   const placesDisponibles = formation ? formation.places_disponibles : null
   const formationPleine = formation && placesDisponibles === 0
   const formationFermee = formation && ['terminee', 'annulee'].includes(formation.statut)
@@ -159,7 +163,10 @@ export default function InscriptionForm() {
                   </div>
                   <div className="col-md-6">
                     <label className="form-label">{texte('champ.telephone')}</label>
-                    <input className="form-control" value={nouveauParticipant.telephone} onChange={majNouveau('telephone')} />
+                    <input className="form-control" type="tel"
+                      pattern="^(\+212|0)[5-7]\d{8}$"
+                      title="Ex: 0612345678 ou +212612345678"
+                      value={nouveauParticipant.telephone} onChange={majNouveau('telephone')} />
                     {erreurChamp('participant.telephone')}
                   </div>
                   <div className="col-md-6">
@@ -175,10 +182,11 @@ export default function InscriptionForm() {
               <label className="form-label"><Bilingue cle="champ.formation" inline /> *</label>
               <select className="form-select" value={formationId} onChange={e => setFormationId(e.target.value)} required>
                 <option value="">— {texte('champ.formation')} —</option>
-                {formations.map(f => {
+                {formationsTriees.map(f => {
                   const pleine = f.places_disponibles === 0
                   const fermee = ['terminee', 'annulee'].includes(f.statut)
-                  const suffixe = pleine ? ' — COMPLETE' : fermee ? ` — ${f.statut}` : ''
+                  const vide = (f.nb_inscrits_actifs ?? 0) === 0
+                  const suffixe = pleine ? ' — COMPLETE' : fermee ? ` — ${f.statut}` : vide ? ' — 0 inscrit (À remplir)' : ''
                   return (
                     <option key={f.id} value={f.id} disabled={pleine || fermee}>
                       {f.titre} ({formatDate(f.date_debut)}){suffixe}

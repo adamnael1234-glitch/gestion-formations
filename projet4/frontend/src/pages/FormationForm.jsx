@@ -7,7 +7,6 @@ import Alert from '../components/Alert'
 import PageHeader from '../components/PageHeader'
 import Bilingue from '../components/Bilingue'
 import { texte } from '../i18n/textes'
-import { formatDate } from '../utils/format'
 import { extraireErreurs, messageErreur } from '../api/axios'
 
 const vide = {
