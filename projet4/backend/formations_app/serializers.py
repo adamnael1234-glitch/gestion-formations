@@ -1,3 +1,4 @@
+from django.db.models import Count, Q
 from rest_framework import serializers
 
 from .models import (
@@ -197,11 +198,28 @@ class PresenceSerializer(serializers.ModelSerializer):
         queryset=Inscription.objects.select_related('formation', 'participant'),
         source='inscription', write_only=True
     )
+    taux_presence = serializers.SerializerMethodField()
 
     class Meta:
         model = Presence
-        fields = ['id', 'inscription', 'inscription_id', 'date_seance', 'present', 'observation']
+        fields = ['id', 'inscription', 'inscription_id', 'date_seance', 'present', 'observation', 'taux_presence']
         read_only_fields = ['id']
+
+    def get_taux_presence(self, obj):
+        total = getattr(obj, 'taux_presence_total', None)
+        presents = getattr(obj, 'taux_presence_presents', None)
+        if total is None or presents is None:
+            stats = Presence.objects.filter(
+                inscription__participant_id=obj.inscription.participant_id
+            ).aggregate(
+                total=Count('id'),
+                presents=Count('id', filter=Q(present=True)),
+            )
+            total = stats['total']
+            presents = stats['presents']
+        if total == 0:
+            return 0.0
+        return round((presents / total) * 100, 2)
 
     def validate(self, attrs):
         inscription = attrs.get('inscription') or getattr(self.instance, 'inscription', None)

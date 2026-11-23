@@ -2,7 +2,6 @@ import { useEffect, useState, useCallback } from 'react'
 import { listerFormations } from '../api/formationService'
 import { listerPresences, creerPresence, modifierPresence } from '../api/presenceService'
 import { participantsFormation } from '../api/formationService'
-import { tauxPresenceParticipant } from '../api/participantService'
 import Loader from '../components/Loader'
 import Alert from '../components/Alert'
 import Pagination from '../components/Pagination'
@@ -90,22 +89,35 @@ export default function PresenceManagement() {
     setErreur('')
     setSucces('')
     try {
-      for (const item of inscrits) {
+      const resultats = await Promise.all(inscrits.map(async item => {
         const pid = item.participant.id
         const s = saisie[pid]
-        if (!s) continue
-        const existante = Object.values(presencesMap).find(p => p.inscription.participant.id === pid)
-        if (existante) {
-          await modifierPresence(existante.id, { present: s.present, observation: s.observation })
-        } else {
-          await creerPresence({
-            inscription_id: item.inscription_id,
-            date_seance: dateSeance,
-            present: s.present,
-            observation: s.observation,
-          })
+        if (!s) return null
+        const existante = presencesMap[item.inscription_id]
+        try {
+          const response = existante
+            ? await modifierPresence(existante.id, { present: s.present, observation: s.observation })
+            : await creerPresence({
+                inscription_id: item.inscription_id,
+                date_seance: dateSeance,
+                present: s.present,
+                observation: s.observation,
+              })
+          return { response }
+        } catch (error) {
+          return { error }
         }
-      }
+      }))
+      setPresencesMap(prev => {
+        const next = { ...prev }
+        resultats.forEach(resultat => {
+          const presence = resultat?.response?.data
+          if (presence?.inscription?.id) next[presence.inscription.id] = presence
+        })
+        return next
+      })
+      const echec = resultats.find(resultat => resultat?.error)
+      if (echec) throw echec.error
       setSucces(texte('message.presencesEnregistrees'))
       chargerHistorique()
     } catch (e) {
@@ -211,15 +223,19 @@ export default function PresenceManagement() {
               {historique.results.length === 0 && (
                 <tr><td colSpan="5" className="text-center text-muted py-3"><Bilingue cle="vide.aucunePresence" className="bilingue-inline" /></td></tr>
               )}
-              {historique.results.map(p => (
-                <tr key={p.id}>
-                  <td>{formatDate(p.date_seance)}</td>
-                  <td>{p.inscription?.participant ? `${p.inscription.participant.prenom} ${p.inscription.participant.nom}` : '—'}</td>
-                  <td>{p.inscription?.formation?.titre || '—'}</td>
-                  <td>{p.present ? <span className="badge bg-success">{texte('champ.present')}</span> : <span className="badge bg-danger">{texte('champ.absent')}</span>}</td>
-                  <td><TauxCellulaire participantId={p.inscription?.participant?.id} /></td>
-                </tr>
-              ))}
+              {historique.results.map(p => {
+                const taux = p.taux_presence ?? 0
+                const classe = taux >= 80 ? 'bg-success' : taux >= 50 ? 'bg-warning text-dark' : 'bg-danger'
+                return (
+                  <tr key={p.id}>
+                    <td>{formatDate(p.date_seance)}</td>
+                    <td>{p.inscription?.participant ? `${p.inscription.participant.prenom} ${p.inscription.participant.nom}` : '—'}</td>
+                    <td>{p.inscription?.formation?.titre || '—'}</td>
+                    <td>{p.present ? <span className="badge bg-success">{texte('champ.present')}</span> : <span className="badge bg-danger">{texte('champ.absent')}</span>}</td>
+                    <td><span className={`badge ${classe}`}>{p.taux_presence ?? 0} %</span></td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
@@ -229,19 +245,4 @@ export default function PresenceManagement() {
       </div>
     </div>
   )
-}
-
-function TauxCellulaire({ participantId }) {
-  const [taux, setTaux] = useState(null)
-  useEffect(() => {
-    if (!participantId) return
-    let actif = true
-    tauxPresenceParticipant(participantId)
-      .then(r => { if (actif) setTaux(r.data.taux_global) })
-      .catch(() => {})
-    return () => { actif = false }
-  }, [participantId])
-  if (taux === null) return <span className="text-muted small">…</span>
-  const classe = taux >= 80 ? 'bg-success' : taux >= 50 ? 'bg-warning text-dark' : 'bg-danger'
-  return <span className={`badge ${classe}`}>{taux} %</span>
 }

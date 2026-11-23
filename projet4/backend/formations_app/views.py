@@ -1,5 +1,6 @@
 from datetime import date
-from django.db.models import Count, Q
+from django.db import transaction  # <-- ZDna hadi
+from django.db.models import Count, Q, IntegerField, Case, When, Value
 from django.utils import timezone
 from django_filters import FilterSet, NumberFilter
 from django_filters.rest_framework import DjangoFilterBackend
@@ -46,7 +47,7 @@ class FormationViewSet(viewsets.ModelViewSet):
     serializer_class = FormationSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = {
-        'statut': ['exact'],
+        'statut': ['exact', 'in'],  # <-- ZDna 'in' bach nfiltriw bzzaf dyal statuts f d9a
         'date_debut': ['gte', 'lte'],
         'date_fin': ['gte', 'lte'],
     }
@@ -57,7 +58,6 @@ class FormationViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         formation = self.get_object()
         aujourd_hui = timezone.localdate()
-        # R9 : suppression autorisée seulement si pas commencée + aucune inscription active
         if formation.statut != 'planifiee' or formation.date_debut <= aujourd_hui:
             return erreur(
                 "Cette formation ne peut pas être supprimée : elle a déjà commencé "
@@ -157,10 +157,8 @@ class InscriptionViewSet(viewsets.ModelViewSet):
     ordering = ['-date_inscription']
 
     def _resoudre_participant(self, request):
-        """Retourne (participant, erreur_response)."""
         participant_data = request.data.get('participant')
         if isinstance(participant_data, dict):
-            # Création à la volée : l'email doit être strictement unique (R1)
             email = str(participant_data.get('email') or '').strip().lower()
             if email and Participant.objects.filter(email__iexact=email).exists():
                 return None, erreur("Cet email est déjà utilisé par un autre participant.")
@@ -174,10 +172,11 @@ class InscriptionViewSet(viewsets.ModelViewSet):
         except (Participant.DoesNotExist, TypeError, ValueError):
             return None, erreur("participant_id et formation_id valides sont requis.")
 
+    @transaction.atomic  # <--- ZDna hadi bach ila l'formation m3emra, l'participant maytsawbch f base
     def create(self, request, *args, **kwargs):
         formation_id = request.data.get('formation_id')
         try:
-            formation = Formation.objects.get(pk=formation_id)
+            formation = Formation.objects.select_for_update().get(pk=formation_id)
         except (Formation.DoesNotExist, TypeError, ValueError):
             return erreur("participant_id et formation_id valides sont requis.")
 
@@ -189,7 +188,6 @@ class InscriptionViewSet(viewsets.ModelViewSet):
         if existante is not None:
             if existante.statut == 'active':
                 return erreur("Ce participant est déjà inscrit à cette formation.")
-            # R4 : réactiver l'inscription annulée au lieu d'en créer une nouvelle
             if formation.statut in ('terminee', 'annulee'):
                 return erreur(
                     f"Impossible de réactiver l'inscription : la formation est "
@@ -239,7 +237,18 @@ class PresenceFilter(FilterSet):
 
 
 class PresenceViewSet(viewsets.ModelViewSet):
-    queryset = Presence.objects.select_related('inscription__participant', 'inscription__formation').all()
+    queryset = Presence.objects.select_related(
+        'inscription__participant', 'inscription__formation'
+    ).annotate(
+        taux_presence_total=Count(
+            'inscription__participant__inscriptions__presences', distinct=True
+        ),
+        taux_presence_presents=Count(
+            'inscription__participant__inscriptions__presences',
+            filter=Q(inscription__participant__inscriptions__presences__present=True),
+            distinct=True,
+        ),
+    )
     serializer_class = PresenceSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_class = PresenceFilter
@@ -263,7 +272,6 @@ class StatistiquesView(APIView):
 
         total_inscr_actives = inscriptions.filter(statut='active').count()
 
-        # Taux de remplissage moyen
         taux_list = []
         for f in formations:
             occ = f.inscriptions.filter(statut='active').count()
@@ -271,23 +279,19 @@ class StatistiquesView(APIView):
                 taux_list.append((occ / f.capacite) * 100)
         taux_remplissage_moyen = round(sum(taux_list) / len(taux_list), 2) if taux_list else 0.0
 
-        # Taux de présence global
         total_presences = Presence.objects.count()
         presents = Presence.objects.filter(present=True).count()
         taux_presence_global = round((presents / total_presences) * 100, 2) if total_presences else 0.0
 
-        # Top 5 formations les plus remplies
         top = []
         for f in formations.annotate(nb=Count('inscriptions', filter=Q(inscriptions__statut='active'))):
             top.append({'titre': f.titre, 'inscrits': f.nb, 'capacite': f.capacite})
         top.sort(key=lambda x: x['inscrits'], reverse=True)
         top = top[:5]
 
-        # Inscriptions par mois (12 derniers mois)
         aujourdhui = timezone.localdate().replace(day=1)
         inscriptions_par_mois = {}
         for i in range(12):
-            # calcul du mois il y a i mois
             mois = aujourdhui.month - i
             annee = aujourdhui.year
             while mois <= 0:

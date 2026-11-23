@@ -10,3 +10,7 @@ dist/
 
 # Base de données locale (régénérable via seed_data)
 backend/db.sqlite3
+
+# Artefacts locaux
+*.zip
+error_log.txt

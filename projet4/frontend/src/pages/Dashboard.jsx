@@ -28,7 +28,7 @@ export default function Dashboard() {
   useEffect(() => {
     Promise.all([
       getStatistiques(),
-      listerFormations({ ordering: 'date_debut', page_size: 5 }),
+      listerFormations({ ordering: 'date_debut', page_size: 5, statut__in: 'planifiee,en_cours' }),
     ])
       .then(([s, f]) => {
         setStats(s.data)
@@ -40,8 +40,6 @@ export default function Dashboard() {
 
   if (loading) return <Loader />
   if (erreur) return <Alert type="danger" message={erreur} />
-
-  const aVenir = formations.filter(f => f.statut === 'planifiee' || f.statut === 'en_cours')
 
   return (
     <div className="dashboard-page">
@@ -118,10 +116,10 @@ export default function Dashboard() {
               <th>{texte('champ.titre')}</th><th>{texte('champ.dateDebut')}</th><th>{texte('champ.dateFin')}</th><th>{texte('champ.places')}</th><th>{texte('champ.statut')}</th><th><span className="visually-hidden">{texte('common.actions')}</span></th>
             </tr></thead>
             <tbody>
-              {aVenir.length === 0 && (
+              {formations.length === 0 && (
                 <tr><td colSpan="6" className="text-center text-muted py-4"><Bilingue cle="dashboard.aucuneFormation" inline /></td></tr>
               )}
-              {aVenir.map(f => (
+              {formations.map(f => (
                 <tr key={f.id}>
                   <td>{f.titre}</td><td>{formatDate(f.date_debut)}</td><td>{formatDate(f.date_fin)}</td>
                   <td>
