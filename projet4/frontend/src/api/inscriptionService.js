@@ -1,0 +1,17 @@
+import api from './axios'
+
+export function listerInscriptions(params = {}) {
+  return api.get('/inscriptions/', { params })
+}
+export function detailInscription(id) {
+  return api.get(`/inscriptions/${id}/`)
+}
+export function creerInscription(data) {
+  return api.post('/inscriptions/', data)
+}
+export function annulerInscription(id) {
+  return api.post(`/inscriptions/${id}/annuler/`)
+}
+export function supprimerInscription(id) {
+  return api.delete(`/inscriptions/${id}/`)
+}

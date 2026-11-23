@@ -1,0 +1,26 @@
+import Logo from './Logo'
+import Bilingue from './Bilingue'
+import { texte } from '../i18n/textes'
+import { Link } from 'react-router-dom'
+import { Frise } from './Motifs'
+
+export default function Navbar() {
+  const date = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const dateAr = new Date().toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  return (
+    <header className="navbar-moroccan">
+      <Frise />
+      <div className="d-flex align-items-center justify-content-between gap-3 py-2">
+        <Link className="navbar-brand d-flex align-items-center gap-3 text-decoration-none" to="/">
+          <Logo height={46} />
+          <Bilingue cle="app.titre" className="bilingue-inline" />
+        </Link>
+        <div className="navbar-date">
+          <strong>{date}</strong>
+          <span className="arabe" dir="rtl" lang="ar">{dateAr}</span>
+          <span className="d-none d-md-inline">{texte('app.nomCentre', 'fr')}</span>
+        </div>
+      </div>
+    </header>
+  )
+}
