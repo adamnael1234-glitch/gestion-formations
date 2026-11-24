@@ -1,13 +1,15 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Arrete UNIQUEMENT les serveurs du projet (backend Django port 8000,
-    frontend Vite port 5173). Ne touche jamais aux autres processus.
+    Arrete UNIQUEMENT les serveurs du projet : backend Django (:8000,
+    mode normal ou dev) et frontend Vite (:5173, mode dev).
+    Ne touche jamais aux autres processus. Silencieux si rien ne tourne.
 #>
 $ErrorActionPreference = 'Continue'
 $projectRoot = $PSScriptRoot
 $backendDir  = Join-Path $projectRoot 'backend'
 $frontendDir = Join-Path $projectRoot 'frontend'
+$pidFile     = Join-Path $projectRoot '.cache\backend.pid'
 
 function Get-PortProcessId([int]$port) {
     $line = netstat -ano | Select-String -Pattern "LISTENING" |
@@ -23,26 +25,35 @@ function Test-ProjectProcess($procId) {
         $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$procId" -ErrorAction Stop
         $cl = "$($proc.CommandLine) $($proc.ExecutablePath)"
         return ($cl -like "*$backendDir*" -or $cl -like "*$frontendDir*" -or
-                $cl -like '*manage.py*runserver*' -or $cl -like '*vite*')
+                $cl -like '*manage.py*runserver*' -or $cl -like '*vite*' -or
+                $cl -like '*npm*run*dev*')
     } catch { return $false }
 }
 
-function Stop-PortIfOurs([int]$port, [string]$nom) {
-    $pid_ = Get-PortProcessId $port
-    if (-not $pid_) {
-        Write-Host "  Port $port : rien a arreter." -ForegroundColor DarkGray
-        return
-    }
-    if (Test-ProjectProcess $pid_) {
-        Stop-Process -Id $pid_ -Force -ErrorAction SilentlyContinue
-        Write-Host "  Port $port : processus du projet (PID $pid_) arrete." -ForegroundColor Green
+function Stop-IfProject($procId, [string]$label) {
+    if (-not $procId) { return }
+    if (Test-ProjectProcess $procId) {
+        Stop-Process -Id $procId -Force -ErrorAction SilentlyContinue
+        Write-Host "  $label arrete (PID $procId)." -ForegroundColor Green
     } else {
-        Write-Host "  Port $port : utilise par un AUTRE programme (PID $pid_) - conserve." -ForegroundColor Yellow
+        Write-Host "  $label : port occupe par un autre programme (PID $procId) - conserve." -ForegroundColor Yellow
     }
 }
 
 Write-Host "=== Arret de l'application ===" -ForegroundColor Cyan
-Stop-PortIfOurs 8000 'backend'
-Stop-PortIfOurs 5173 'frontend'
+
+# 1. PID enregistre par demarrer.ps1 (processus python backend)
+if (Test-Path $pidFile) {
+    $saved = (Get-Content $pidFile -First 1 -ErrorAction SilentlyContinue)
+    if ($saved -match '^\d+$') {
+        Stop-IfProject ([int]$saved) 'Backend (pid-file)'
+    }
+    Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
+}
+
+# 2. Ports : backend (:8000) et frontend Vite (:5173, mode dev)
+Stop-IfProject (Get-PortProcessId 8000) 'Backend (:8000)'
+Stop-IfProject (Get-PortProcessId 5173) 'Frontend (:5173)'
+
 Start-Sleep -Milliseconds 500
 Write-Host "Termine." -ForegroundColor Green
