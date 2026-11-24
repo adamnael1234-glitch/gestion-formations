@@ -37,5 +37,5 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('formations_app.urls')),
     # Catch-all SPA : tout ce qui n'est ni /api ni /admin -> frontend/dist
-    re_path(r'^(?!api/|admin/).*$', spa),
+    re_path(r'^(?!api/|admin/)(?P<path>.*)$', spa),
 ]

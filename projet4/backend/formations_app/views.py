@@ -2,7 +2,6 @@ from datetime import date
 from django.db import transaction  # <-- ZDna hadi
 from django.db.models import Count, Q
 from django.utils import timezone
-from django_filters import FilterSet, NumberFilter
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import viewsets, status, filters
 from rest_framework.decorators import action
@@ -284,40 +283,53 @@ class InscriptionViewSet(viewsets.ModelViewSet):
 
 # ---------- Presences ----------
 
-class PresenceFilter(FilterSet):
-    formation = NumberFilter(field_name='inscription__formation', lookup_expr='exact')
-    participant = NumberFilter(field_name='inscription__participant', lookup_expr='exact')
-
-    class Meta:
-        model = Presence
-        fields = {
-            'inscription': ['exact'],
-            'inscription__formation': ['exact'],
-            'inscription__participant': ['exact'],
-            'date_seance': ['exact', 'gte', 'lte'],
-        }
-
-
 class PresenceViewSet(viewsets.ModelViewSet):
-    queryset = Presence.objects.select_related(
-        'inscription__participant', 'inscription__formation'
-    ).annotate(
-        taux_presence_total=Count(
-            'inscription__participant__inscriptions__presences', distinct=True
-        ),
-        taux_presence_presents=Count(
-            'inscription__participant__inscriptions__presences',
-            filter=Q(inscription__participant__inscriptions__presences__present=True),
-            distinct=True,
-        ),
-    )
     serializer_class = PresenceSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_class = PresenceFilter
     search_fields = ['inscription__participant__nom', 'inscription__participant__prenom',
                      'inscription__participant__email', 'observation']
     ordering_fields = ['date_seance']
     ordering = ['-date_seance']
+
+    def get_queryset(self):
+        qs = Presence.objects.select_related(
+            'inscription__participant', 'inscription__formation'
+        ).annotate(
+            taux_presence_total=Count(
+                'inscription__participant__inscriptions__presences', distinct=True
+            ),
+            taux_presence_presents=Count(
+                'inscription__participant__inscriptions__presences',
+                filter=Q(inscription__participant__inscriptions__presences__present=True),
+                distinct=True,
+            ),
+        )
+
+        # Gestion des filtres
+        present = self.request.query_params.get('present', None)
+        if present is not None:
+            v = str(present).strip().lower()
+            if v in ('true', '1', 'yes'):
+                qs = qs.filter(present=True)
+            elif v in ('false', '0', 'no'):
+                qs = qs.filter(present=False)
+
+        # Gestion du search (ne pas confondre avec inscription__formation)
+        search = self.request.query_params.get('search', None)
+        if search:
+            qs = qs.filter(
+                Q(inscription__participant__nom__icontains=search) |
+                Q(inscription__participant__prenom__icontains=search) |
+                Q(inscription__participant__email__icontains=search) |
+                Q(inscription__formation__titre__icontains=search)
+            )
+
+        # Gestion de la formation (filtre direct sur la formation de l'inscription)
+        formation_filter = self.request.query_params.get('inscription__formation', None)
+        if formation_filter is not None:
+            qs = qs.filter(inscription__formation_id=formation_filter)
+
+        return qs
 
 
 # ---------- Statistiques ----------

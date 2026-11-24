@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "frontend",
+      "runtimeExecutable": "npm.cmd",
+      "runtimeArgs": ["run", "dev", "--", "--port", "5175"],
+      "port": 5175,
+      "cwd": "c:\\Users\\adamn\\OneDrive\\Desktop\\gestion des formations et des inscriptions\\projet4\\frontend"
+    }
+  ]
+}

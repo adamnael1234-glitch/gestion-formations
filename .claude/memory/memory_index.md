@@ -1,0 +1,1 @@
+- [project_status](project_status.md) — Status of the gestion des formations et des inscriptions project after completing the task

@@ -6,6 +6,7 @@ import { participantsFormation } from '../api/formationService'
 import Loader from '../components/Loader'
 import Alert from '../components/Alert'
 import Pagination from '../components/Pagination'
+import SearchBar from '../components/SearchBar'
 import PageHeader from '../components/PageHeader'
 import Bilingue from '../components/Bilingue'
 import { texte } from '../i18n/textes'
@@ -28,6 +29,8 @@ export default function PresenceManagement() {
   const [historique, setHistorique] = useState({ results: [], count: 0 })
   const [pageHist, setPageHist] = useState(1)
   const [filtreHistFormation, setFiltreHistFormation] = useState('')
+  const [filtreSearch, setFiltreSearch] = useState('')
+  const [filtreStatut, setFiltreStatut] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editFormData, setEditFormData] = useState({ present: true, observation: '' })
   const [savingInline, setSavingInline] = useState(false)
@@ -52,10 +55,12 @@ export default function PresenceManagement() {
   const chargerHistorique = useCallback(() => {
     const params = { page: pageHist, ordering: '-date_seance' }
     if (filtreHistFormation) params['inscription__formation'] = filtreHistFormation
+    if (filtreSearch) params['search'] = filtreSearch
+    if (filtreStatut) params['present'] = filtreStatut
     listerPresences(params)
       .then(r => setHistorique(r.data))
       .catch(e => setErreur(messageErreur(e)))
-  }, [pageHist, filtreHistFormation])
+  }, [pageHist, filtreHistFormation, filtreSearch, filtreStatut])
 
   useEffect(() => { chargerHistorique() }, [chargerHistorique])
 
@@ -297,19 +302,33 @@ export default function PresenceManagement() {
       )}
 
       <div className="card shadow-sm">
-        <div className="card-header d-flex justify-content-between align-items-center">
+        <div className="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
           <strong><Bilingue cle="nav.presences" className="bilingue-inline" /></strong>
-          <select className="form-select form-select-sm" style={{ width: 'auto' }}
-            value={filtreHistFormation} onChange={e => { setEditingId(null); setFiltreHistFormation(e.target.value); setPageHist(1) }} aria-label={texte('champ.formation')}>
-            <option value="">{texte('common.toutesFormations')}</option>
-            {formationsPourSelect.map(f => (
-              <option key={f.id} value={f.id} disabled={f.inscrits === 0}>
-                {f.inscrits === 0
-                  ? `${f.titre} (0 inscrit / لا مسجلين)`
-                  : `${f.titre} (${f.inscrits})`}
-              </option>
-            ))}
-          </select>
+          <div className="d-flex gap-2 flex-wrap align-items-center">
+            <SearchBar
+              value={filtreSearch}
+              onChange={v => { setEditingId(null); setFiltreSearch(v); setPageHist(1) }}
+              placeholder={texte('champ.rechercher')}
+              className="mb-0"
+            />
+            <select className="form-select form-select-sm" style={{ width: 'auto' }}
+              value={filtreStatut} onChange={e => { setEditingId(null); setFiltreStatut(e.target.value); setPageHist(1) }} aria-label={texte('champ.statut')}>
+              <option value="">{texte('common.tousStatuts')}</option>
+              <option value="true">{texte('champ.present')}</option>
+              <option value="false">{texte('champ.absent')}</option>
+            </select>
+            <select className="form-select form-select-sm" style={{ width: 'auto' }}
+              value={filtreHistFormation} onChange={e => { setEditingId(null); setFiltreHistFormation(e.target.value); setPageHist(1) }} aria-label={texte('champ.formation')}>
+              <option value="">{texte('common.toutesFormations')}</option>
+              {formationsPourSelect.map(f => (
+                <option key={f.id} value={f.id} disabled={f.inscrits === 0}>
+                  {f.inscrits === 0
+                    ? `${f.titre} (0 inscrit / لا مسجلين)`
+                    : `${f.titre} (${f.inscrits})`}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <div className="table-responsive">
           <table className="table table-sm table-hover mb-0">
