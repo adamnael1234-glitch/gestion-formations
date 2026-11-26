@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { Modal, Button } from 'react-bootstrap'
 import { detailFormation, participantsFormation, placesFormation, listerFormations } from '../api/formationService'
 import { listerParticipants } from '../api/participantService'
-import { annulerInscription, modifierInscription } from '../api/inscriptionService'
+import { annulerInscription, modifierInscription, reactiverInscription, listerInscriptions } from '../api/inscriptionService'
 import Loader from '../components/Loader'
 import Alert from '../components/Alert'
 import ConfirmModal from '../components/ConfirmModal'
@@ -22,6 +22,8 @@ export default function InscriptionsParFormation() {
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
   const [aAnnuler, setAAnnuler] = useState(null)
+  const [annulees, setAnnulees] = useState([])
+  const [aReactiver, setAReactiver] = useState(null)
   const [edition, setEdition] = useState(null) // { inscription_id, participant_id, formation_id }
   const [tousParticipants, setTousParticipants] = useState([])
   const [toutesFormations, setToutesFormations] = useState([])
@@ -42,6 +44,9 @@ export default function InscriptionsParFormation() {
       })
       .catch(e => setErreur(messageErreur(e)))
       .finally(() => setLoading(false))
+    listerInscriptions({ formation: id, statut: 'annulee', page_size: 200 })
+      .then(r => setAnnulees(r.data.results || []))
+      .catch(() => {})
   }
 
   useEffect(() => { charger() }, [id]) // eslint-disable-line
@@ -75,7 +80,7 @@ export default function InscriptionsParFormation() {
         participant_id: Number(edition.participant_id),
         formation_id: Number(edition.formation_id),
       })
-      setSucces('Inscription modifiée avec succès.')
+      setSucces(texte('message.inscriptionModifiee'))
       setEdition(null)
       charger()
     } catch (e) {
@@ -100,6 +105,18 @@ export default function InscriptionsParFormation() {
     } catch (e) {
       setErreur(messageErreur(e))
       setAAnnuler(null)
+    }
+  }
+
+  const confirmerReactivation = async () => {
+    try {
+      await reactiverInscription(aReactiver.id)
+      setSucces(texte('message.inscriptionReactivee'))
+      setAReactiver(null)
+      charger()
+    } catch (e) {
+      setErreur(messageErreur(e))
+      setAReactiver(null)
     }
   }
 
@@ -216,12 +233,43 @@ export default function InscriptionsParFormation() {
         </Modal.Footer>
       </Modal>
 
+      {annulees.length > 0 && (
+        <div className="mt-4">
+          <h5 className="text-muted">{texte('statut.annulee')} ({annulees.length})</h5>
+          <div className="table-responsive">
+            <table className="table table-sm">
+              <thead><tr><th>{texte('champ.participant')}</th><th>{texte('champ.email')}</th><th>{texte('common.actions')}</th></tr></thead>
+              <tbody>
+                {annulees.map(ins => (
+                  <tr key={ins.id} className="text-muted">
+                    <td>{ins.participant?.prenom} {ins.participant?.nom}</td>
+                    <td>{ins.participant?.email}</td>
+                    <td>
+                      <button className="btn btn-sm btn-outline-success" onClick={() => setAReactiver(ins)}>
+                        {texte('inscription.reactiver')}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       <ConfirmModal
         show={!!aAnnuler}
         onHide={() => setAAnnuler(null)}
         onConfirm={confirmerAnnulation}
         titre={texte('common.annuler')}
         message={aAnnuler && `Annuler l'inscription de ${aAnnuler.participant.prenom} ${aAnnuler.participant.nom} à cette formation ?`}
+      />
+      <ConfirmModal
+        show={!!aReactiver}
+        onHide={() => setAReactiver(null)}
+        onConfirm={confirmerReactivation}
+        titre={texte('inscription.reactiver')}
+        message={texte('inscription.confirmerReactivation')}
       />
     </div>
   )

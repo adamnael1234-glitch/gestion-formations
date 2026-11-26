@@ -1,16 +1,27 @@
+/* ==========================================================================
+   Zellige Blanc Khfif — thème clair, aéré et élégant
+   Palette : blanc cassé, sable/champagne, or doux, encre chaude.
+   Aucune règle ne cible html/body de façon agressive : le thème reste
+   lisible sur toutes les pages.
+   ========================================================================== */
+
 :root {
+  /* Zellige — tons clair */
   --zellige-red: #7E131B;
   --zellige-red-bright: #A81E27;
+  --zellige-red-deep: #5C0D15;
   --zellige-gold: #C9A227;
   --zellige-gold-light: #E8C766;
+  --zellige-gold-deep: #8A6A1B;
   --zellige-green: #0F5A30;
   --zellige-blue: #1F4E9C;
   --zellige-cream: #FBF6EA;
-  --zellige-white: #FFFDF8;
+  --zellige-white: #FFFFFF;
   --zellige-ink: #3B2A1A;
-  --zellige-muted: #594832;
-  --zellige-border: #D7C49A;
-  --zellige-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 1 29 15 47 24 29 33 24 47 19 33 1 24 19 15Z' fill='%23C9A227'/%3E%3Cpath d='M24 9 28 20 39 24 28 28 24 39 20 28 9 24 20 20Z' fill='%237E131B'/%3E%3Cpath d='m24 17 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z' fill='%23FBF6EA'/%3E%3C/svg%3E");
+  --zellige-muted: #6F5B3D;
+  --zellige-border: #F0EDE5;
+  --zellige-sand: #E5D9C5;
+
   --bs-primary: #7E131B;
   --bs-primary-rgb: 126, 19, 27;
   --bs-success: #0F5A30;
@@ -21,640 +32,1096 @@
   --bs-warning-rgb: 201, 162, 39;
   --bs-danger: #7E131B;
   --bs-danger-rgb: 126, 19, 27;
-  --bs-secondary: #594832;
-  --bs-secondary-rgb: 89, 72, 50;
-  --bs-body-bg: #FBF6EA;
+  --bs-secondary: #6F5B3D;
+  --bs-secondary-rgb: 111, 91, 61;
+  --bs-body-bg: #FAF8F3;
   --bs-body-color: #3B2A1A;
-  --bs-border-color: #D7C49A;
+  --bs-border-color: #F0EDE5;
   --bs-link-color: #1F4E9C;
   --bs-link-color-rgb: 31, 78, 156;
   --bs-link-hover-color: #173A74;
 }
 
+/* ---------- Base typographique ---------- */
 body {
   color: var(--zellige-ink);
-  background: var(--zellige-cream);
+  background-color: var(--zellige-cream);
+  /* Motif zellige en arrière-plan — opacité ultra-faible */
+  background-image:
+    radial-gradient(circle at 92% -4%, rgba(201, 162, 39, .05), transparent 30rem),
+    radial-gradient(circle at -6% 108%, rgba(126, 19, 27, .035), transparent 28rem);
+  background-attachment: fixed;
 }
 
 h1, h2, h3, h4, h5, h6,
 .display-1, .display-2, .display-3, .display-4, .display-5, .display-6 {
   color: var(--zellige-red);
+  font-weight: 700;
 }
 
+/* ---------- Décoration de page (coin zellige discret) ---------- */
 .zellige-page-decoration {
   position: fixed;
   z-index: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
-  width: min(28vw, 340px);
-  height: min(28vw, 340px);
+  width: min(30vw, 360px);
+  height: min(30vw, 360px);
+  opacity: .05;
+  background: url("/zellige-rosette.svg") center / contain no-repeat;
   pointer-events: none;
-  opacity: .075;
-  background-image: var(--zellige-star);
-  background-size: 48px 48px;
-  mask-image: linear-gradient(135deg, transparent 5%, #000 100%);
+  -webkit-mask-image: radial-gradient(circle at center, black 30%, transparent 72%);
+  mask-image: radial-gradient(circle at center, black 30%, transparent 72%);
 }
 
-.zellige-ribbon {
-  position: relative;
-  z-index: 1;
-  height: 14px;
-  border-block: 1px solid var(--zellige-gold);
-  background-color: var(--zellige-red);
-  background-image: var(--zellige-star);
-  background-position: center;
-  background-size: 28px 28px;
+/* ---------- Frise dorée sous la navbar ---------- */
+.zellige-ribbon,
+.frise {
+  height: 4px;
+  background: linear-gradient(90deg, var(--zellige-gold-deep), var(--zellige-gold) 45%, var(--zellige-gold-light));
+  box-shadow: 0 1px 3px rgba(138, 106, 27, .18);
+}
+.frise-bas {
+  transform: scaleY(-1);
 }
 
+/* ---------- Séparateur zellige ---------- */
+.zellige-separator {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 14px 0 22px;
+}
+.zellige-separator span {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, transparent, var(--zellige-sand), transparent);
+}
+.zellige-separator svg,
+.zellige-separator img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  opacity: .85;
+}
+
+/* ==========================================================================
+   SIDEBAR — Zellige Blanc Khfif (clair)
+   ========================================================================== */
 .sidebar {
-  border-color: var(--zellige-gold);
-  background: var(--zellige-red);
+  background: var(--zellige-white);
+  border-inline-end: 1px solid var(--zellige-sand);
+  box-shadow: 4px 0 24px rgba(59, 42, 26, .05);
 }
 
-.sidebar::before {
-  background-image: var(--zellige-star);
-  background-repeat: repeat;
-  background-size: 44px 44px;
-  opacity: .12;
+.sidebar::before,
+.sidebar::after {
+  display: none;
 }
 
-.sidebar-brand,
-.sidebar-nav,
-.sidebar-footer {
-  position: relative;
-  z-index: 1;
+.sidebar-inner {
+  padding: 22px 16px 18px;
 }
 
 .sidebar-brand {
-  color: var(--zellige-white);
+  color: var(--zellige-ink);
+  border-bottom: 1px solid var(--zellige-border);
+  padding-bottom: 16px;
+  margin-bottom: 16px;
 }
 
-.sidebar-brand .fr {
-  color: var(--zellige-white);
-}
+.sidebar-brand .fr { color: var(--zellige-ink); }
+.sidebar-brand .arabe { color: var(--zellige-gold-deep); }
 
-.sidebar-brand .arabe {
-  color: #F3E7C9;
-}
+.sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
 
 .sidebar-link {
-  color: var(--zellige-white);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  color: #4A3A28;
+  font-weight: 500;
+  text-decoration: none;
   border: 1px solid transparent;
+  border-left: 4px solid transparent;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link:focus-visible {
+  color: var(--zellige-ink);
+  background: #FBF3DF;
+  border-color: var(--zellige-border);
+  transform: translateX(2px);
+}
+
+/* État actif : beige doré très clair + barre dorée à gauche */
+.sidebar-link.active {
+  color: var(--zellige-red-deep);
+  font-weight: 700;
+  background: linear-gradient(135deg, #F7EBCB, #F1E2BC);
+  border-color: rgba(201, 162, 39, .35);
+  border-left: 4px solid var(--zellige-gold);
+  box-shadow: 0 4px 14px rgba(138, 106, 27, .12);
+}
+
+.sidebar-link.active::before {
+  display: none;
 }
 
 .sidebar-link .arabe,
 .sidebar-footer,
 .sidebar-footer .arabe {
-  color: #F3E7C9;
+  color: var(--zellige-muted);
 }
+.sidebar-link.active .arabe { color: var(--zellige-gold-deep); }
+.sidebar-link.active .sidebar-label small { color: rgba(92, 13, 21, .7); }
 
 .sidebar-label small {
-  font-size: .78rem;
+  display: block;
+  font-size: .72rem;
   line-height: 1.35;
+  color: var(--zellige-muted);
 }
 
-.sidebar-link:hover,
-.sidebar-link:focus-visible {
-  color: var(--zellige-white);
-  border-color: rgba(232, 199, 102, .8);
-  background: #681018;
+/* Icônes : beige clair, glyphe bien foncé et visible */
+.sidebar-icon {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #F3EAD6;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, .3);
+  color: var(--zellige-gold-deep);
+  transition: all .2s ease;
 }
 
-.sidebar-link.active {
-  color: #2F2312;
+.sidebar-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  stroke: var(--zellige-gold-deep);
+  stroke-width: 1.9;
+}
+
+.sidebar-link:hover .sidebar-icon {
+  background: #EFE0BE;
+  transform: scale(1.05);
+}
+
+.sidebar-link.active .sidebar-icon {
   background: var(--zellige-gold);
-  box-shadow: inset 0 0 0 1px #F3D77E;
+  color: #FFFDF8;
+  box-shadow: inset 0 0 0 1px rgba(255, 253, 248, .4), 0 3px 8px rgba(138, 106, 27, .25);
 }
 
-.sidebar-link.active .arabe {
-  color: #2F2312;
+.sidebar-link.active .sidebar-icon svg {
+  stroke: #FFFDF8;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--zellige-border);
 }
 
 .sidebar-link:focus-visible,
 .navbar-brand:focus-visible,
 .app-footer a:focus-visible {
   outline: 3px solid var(--zellige-gold-light);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
+/* Sidebar rétractée : flyout clair */
+.sidebar.sidebar-collapsed .sidebar-flyout {
+  background: var(--zellige-white);
+  border: 1px solid var(--zellige-sand);
+  box-shadow: 0 14px 34px rgba(59, 42, 26, .14);
+  color: var(--zellige-ink);
+}
+.sidebar.sidebar-collapsed .sidebar-flyout .sidebar-link { color: #4A3A28; }
+.sidebar.sidebar-collapsed .sidebar-flyout .sidebar-link:hover { background: #FBF3DF; }
+
+/* ==========================================================================
+   NAVBAR & PAGE HEADER — cohérence claire
+   ========================================================================== */
 .navbar-moroccan {
   color: var(--zellige-ink);
-  background: var(--zellige-white);
+  background: linear-gradient(180deg, #FFFFFF, #FBF6EA);
   border-bottom: 1px solid var(--zellige-border);
 }
+.navbar-date { color: var(--zellige-muted); }
+.navbar-date strong { color: var(--zellige-red); }
 
-.navbar-brand,
-.navbar-brand:hover {
+.page-header h1 {
+  color: var(--zellige-red);
+  font-weight: 800;
+}
+
+/* ==========================================================================
+   CARTES — surfaces blanches, bordures fines, ombres douces
+   ========================================================================== */
+.card {
+  border: 1px solid var(--zellige-border);
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .03);
+}
+.card-header {
+  background: #FBF6EA;
+  border-bottom: 1px solid var(--zellige-border);
   color: var(--zellige-ink);
 }
 
-.navbar-date,
-.navbar-date .arabe {
+/* KPI StatCard : chiffre impactant, titre discret */
+.stat-card .card-body { padding: 1.15rem 1.3rem; }
+.stat-card-title {
+  letter-spacing: .07em;
+  font-weight: 600;
+  color: var(--zellige-muted);
+}
+.stat-card-value {
+  font-size: clamp(1.9rem, 2.8vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.12;
+  color: #221607;
+  font-variant-numeric: tabular-nums;
+}
+.stat-icon {
+  /* Unifie : meme fond beige + meme couleur d'icone pour les 4 KPI */
+  width: 52px !important;
+  height: 52px !important;
+  flex: 0 0 52px !important;
+  background-color: #F9F6EE !important;
+  color: var(--zellige-gold-deep) !important;
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, .3);
+}
+.stat-icon.bg-primary,
+.stat-icon.bg-info,
+.stat-icon.bg-success,
+.stat-icon.bg-warning {
+  background-color: #F9F6EE !important;
+  color: var(--zellige-gold-deep) !important;
+}
+.stat-icon svg,
+.stat-icon-glyph svg {
+  width: 25px;
+  height: 25px;
+  stroke: var(--zellige-gold-deep);
+  stroke-width: 2;
+}
+.stat-card .card-body > div:last-child { min-width: 0; }
+.stat-card-title {
+  font-size: .78rem;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* ==========================================================================
+   GRANDS POURCENTAGES — forcé (résiste aux styles résiduels)
+   ========================================================================== */
+.dashboard-metric-value {
+  font-family: 'Cairo', sans-serif !important;
+  font-size: 3.5rem !important;
+  font-weight: 900 !important;
+  color: #06112B !important;
+  line-height: 1 !important;
+  letter-spacing: -0.05em !important;
+}
+.dashboard-metric-value--success {
+  color: #0F5A30 !important;
+}
+@media (max-width: 767.98px) {
+  .dashboard-metric-value { font-size: 2.4rem !important; }
+}
+
+/* ==========================================================================
+   DASHBOARD — hero clair champagne/or, bento aéré
+   ========================================================================== */
+.dashboard-zellige-home {
+  --dz-ink: #3B2A1A;
+  --dz-muted: #6F5B3D;
+  --dz-gold: #C9A227;
+  --dz-gold-soft: #F3E7C8;
+  --dz-border: #F0EDE5;
+  --dz-gap: clamp(1rem, 2vw, 1.75rem);
+  color: var(--dz-ink);
+}
+
+.dashboard-zellige-home .dashboard-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 22px;
+  padding: clamp(1.6rem, 3vw, 2.75rem);
   color: var(--zellige-ink);
+  background:
+    radial-gradient(48rem 26rem at 90% -10%, rgba(201, 162, 39, .16), transparent 62%),
+    radial-gradient(40rem 24rem at 4% 112%, rgba(126, 19, 27, .07), transparent 64%),
+    linear-gradient(135deg, #FFFDF8 0%, #FBF3DF 55%, #F7EBCB 120%);
+  border: 1px solid rgba(201, 162, 39, .3);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, .9),
+    0 18px 44px rgba(59, 42, 26, .1);
 }
 
-.app-main {
-  background: linear-gradient(180deg, var(--zellige-white), var(--zellige-cream));
+/* Rosace filigrane très discrète */
+.dashboard-zellige-home .dashboard-hero-rosette {
+  position: absolute;
+  z-index: 0;
+  inset-inline-end: clamp(-2rem, 0vw, 3rem);
+  top: 50%;
+  width: clamp(260px, 38vw, 520px);
+  height: auto;
+  opacity: .07;
+  transform: translateY(-50%);
+  -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 75%);
+  mask-image: radial-gradient(circle at center, black 35%, transparent 75%);
+  pointer-events: none;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard-zellige-home .dashboard-hero-rosette { animation: dz-turn 60s linear infinite; }
+}
+@keyframes dz-turn { to { rotate: 360deg; } }
 
-.page-header {
+.dashboard-zellige-home .dashboard-hero-content {
+  position: relative;
+  z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 1.5rem;
-  padding: .15rem 0 .8rem;
-  overflow: visible;
-  border: 0;
-  border-bottom: 2px solid var(--zellige-gold);
-  border-radius: 0;
-  background: transparent;
+  gap: var(--dz-gap);
+}
+
+.dashboard-zellige-home .dashboard-welcome {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+}
+.dashboard-zellige-home .dashboard-welcome h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--zellige-red-deep);
+}
+.dashboard-zellige-home .dashboard-welcome-ar {
+  margin: 0 0 .15rem;
+  font-size: clamp(.95rem, 1.6vw, 1.1rem);
+  color: var(--zellige-gold-deep);
+}
+.dashboard-zellige-home .dashboard-intro {
+  margin: .4rem 0 0;
+  max-width: 56ch;
+  font-size: clamp(.88rem, 1.35vw, 1rem);
+  line-height: 1.65;
+  color: var(--dz-muted);
+}
+.dashboard-zellige-home .dashboard-intro .arabe { color: var(--zellige-muted); }
+
+/* Arch logo */
+.dashboard-zellige-home .dashboard-logo-arch {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: clamp(120px, 14vw, 170px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .95), transparent 58%),
+    linear-gradient(160deg, #FFFDF8, #F3E7C8);
+  border: 1px solid rgba(201, 162, 39, .45);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, .9),
+    0 16px 36px rgba(138, 106, 27, .16);
+}
+.dashboard-zellige-home .dashboard-logo { filter: drop-shadow(0 4px 10px rgba(59, 42, 26, .2)); }
+.dashboard-zellige-home .dashboard-seal-number {
+  position: absolute;
+  top: 10%;
+  inset-inline-start: 12%;
+  font-weight: 800;
+  font-size: .8rem;
+  color: var(--zellige-gold-deep);
+}
+.dashboard-zellige-home .dashboard-logo-orbit {
+  position: absolute;
+  inset: 8%;
+  border: 1px dashed rgba(201, 162, 39, .5);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.dashboard-zellige-home .dashboard-logo-orbit-inner {
+  inset: 16%;
+  border-style: dotted;
+  opacity: .7;
+}
+.dashboard-zellige-home .dashboard-logo-caption {
+  position: absolute;
+  bottom: 8%;
+  text-align: center;
+  font-size: .72rem;
+  font-weight: 700;
+  color: var(--zellige-gold-deep);
+}
+.dashboard-zellige-home .dashboard-logo-caption .arabe { font-size: .85em; }
+
+/* Features chips */
+.dashboard-zellige-home .dashboard-features {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  justify-content: flex-end;
+}
+.dashboard-zellige-home .dashboard-feature {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .9rem;
+  border-radius: 999px;
+  font-size: clamp(.8rem, 1.2vw, .9rem);
+  font-weight: 600;
+  color: var(--zellige-ink);
+  background: rgba(255, 255, 255, .72);
+  border: 1px solid rgba(201, 162, 39, .35);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(59, 42, 26, .07);
+  transition: transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s ease, border-color .3s ease;
+}
+.dashboard-zellige-home .dashboard-feature:hover {
+  transform: translateY(-3px);
+  border-color: rgba(201, 162, 39, .65);
+  box-shadow: 0 12px 26px rgba(59, 42, 26, .12);
+}
+.dashboard-zellige-home .dashboard-feature-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--zellige-red-deep);
+  background: linear-gradient(135deg, #F7EBCB, #EBD9A8);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, .4);
+}
+.dashboard-zellige-home .dashboard-feature-glyph svg {
+  width: 15px;
+  height: 15px;
+  stroke: var(--zellige-red-deep);
+}
+.dashboard-zellige-home .dashboard-feature .arabe { color: var(--zellige-muted); }
+
+/* Actions hero */
+.dashboard-zellige-home .dashboard-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin-top: 1.2rem;
+}
+.dashboard-zellige-home .dashboard-cta-primary,
+.dashboard-zellige-home .dashboard-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .6rem 1.1rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: .9rem;
+  text-decoration: none;
+  transition: transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s ease;
+}
+.dashboard-zellige-home .dashboard-cta-primary {
+  color: var(--zellige-red-deep);
+  background: rgba(255, 255, 255, .75);
+  border: 1px solid rgba(201, 162, 39, .45);
   box-shadow: none;
 }
-
-.page-header::before {
-  display: none;
-}
-
-.page-header > * {
-  position: relative;
-  z-index: 1;
-}
-
-.page-header h1 {
-  font-size: clamp(1.55rem, 3vw, 2.2rem);
-}
-
-.page-header h1 {
-  color: var(--zellige-red);
-}
-
-.page-title-arabe {
-  color: var(--zellige-muted);
-  font-size: .9rem;
-  line-height: 1.5;
-}
-
-.page-subtitle,
-.text-muted {
-  color: var(--zellige-muted) !important;
-}
-
-.text-warning {
-  color: #765707 !important;
-}
-
-.arabe {
-  font-family: "Amiri", "Cairo", serif;
-  line-height: 1.55;
-}
-
-.bilingue {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: .06rem;
-  line-height: 1.45;
-}
-
-.bilingue > .fr,
-.bilingue-inline > .fr {
-  color: inherit;
-}
-
-.bilingue > .arabe,
-.bilingue-inline > .arabe {
-  color: var(--zellige-muted);
-  font-size: .92em;
-}
-
-.bilingue-inline {
-  display: inline-flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: .45rem;
-  row-gap: .05rem;
-}
-
-.dashboard-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin-bottom: 1.1rem;
-  padding: clamp(22px, 3vw, 38px);
-  border: 2px solid var(--zellige-gold);
-  border-radius: 22px;
-  background: var(--zellige-white);
-  box-shadow: var(--ombre-legere);
-}
-
-.dashboard-hero::before {
-  position: absolute;
-  z-index: 0;
-  inset: 0 0 auto;
-  height: 14px;
-  content: "";
-  border-bottom: 1px solid var(--zellige-gold);
-  background-color: var(--zellige-red);
-  background-image: var(--zellige-star);
-  background-size: 30px 30px;
-}
-
-.dashboard-hero::after {
-  position: absolute;
-  z-index: 0;
-  right: -25px;
-  bottom: -48px;
-  width: 200px;
-  height: 200px;
-  content: "";
-  opacity: .08;
-  background: var(--zellige-star) center / 48px 48px repeat;
-  mask-image: radial-gradient(circle, #000 20%, transparent 72%);
-}
-
-.dashboard-hero-content {
-  position: relative;
-  z-index: 1;
-}
-
-.dashboard-welcome {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 3vw, 36px);
-  margin: 8px 0 24px;
-}
-
-.dashboard-logo-arch {
-  display: grid;
-  flex: 0 0 142px;
-  min-height: 154px;
-  place-items: center;
-  padding: 18px 10px 8px;
-  border: 3px solid var(--zellige-gold);
-  border-bottom-width: 5px;
-  border-radius: 78px 78px 18px 18px;
-  background: linear-gradient(180deg, #FFF8E7, #F3E7C9);
-  box-shadow: inset 0 0 0 4px var(--zellige-white), 0 5px 12px rgba(59, 42, 26, .12);
-}
-
-.dashboard-logo {
-  width: auto;
-  max-width: 94px;
-  object-fit: contain;
-  filter: drop-shadow(0 3px 3px rgba(59, 42, 26, .15));
-}
-
-.dashboard-welcome h1 {
-  margin: 0;
-  font-size: clamp(2rem, 4vw, 3.1rem);
-  line-height: 1.05;
-}
-
-.dashboard-welcome-ar {
-  margin: 0 0 .1rem;
-  color: var(--zellige-red);
-  font-size: 1.25rem;
-}
-
-.dashboard-intro {
-  max-width: 780px;
-  margin: .65rem 0 0;
-  font-size: 1rem;
-}
-
-.dashboard-intro .bilingue {
-  gap: .3rem;
-}
-
-.dashboard-intro .arabe {
-  color: var(--zellige-muted);
-  font-size: 1rem;
-}
-
-.dashboard-features {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.dashboard-feature {
-  display: flex;
-  min-height: 76px;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border: 1px solid var(--zellige-border);
-  border-left: 4px solid var(--zellige-gold);
-  border-radius: 12px;
-  background: #FFFCF4;
-  color: var(--zellige-ink);
-}
-
-.dashboard-feature .bilingue {
-  font-weight: 700;
-}
-
-.dashboard-feature .arabe {
-  color: var(--zellige-muted);
-  font-weight: 400;
-}
-
-.dashboard-feature-icon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 36px;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--zellige-red);
-  color: var(--zellige-white);
-  font-size: 1.1rem;
-}
-
-.zellige-separator {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 12px 0 20px;
-}
-
-.zellige-separator span {
-  height: 2px;
-  flex: 1;
-  background: linear-gradient(90deg, transparent, var(--zellige-gold), transparent);
-}
-
-.zellige-separator svg {
-  width: 24px;
-  height: 24px;
-}
-
-.card,
-.modal-content {
-  color: var(--zellige-ink);
-  border-color: var(--zellige-border);
-  background-color: var(--zellige-white);
-  box-shadow: 0 6px 18px rgba(59, 42, 26, .08);
-}
-
-.card-header {
-  color: var(--zellige-white);
+.dashboard-zellige-home .dashboard-cta-primary:hover {
+  transform: translateY(-2px);
   border-color: var(--zellige-gold);
-  background-color: var(--zellige-red);
-  background-image: linear-gradient(135deg, rgba(201, 162, 39, .1) 25%, transparent 25%, transparent 50%, rgba(201, 162, 39, .1) 50%, rgba(201, 162, 39, .1) 75%, transparent 75%);
-  background-size: 20px 20px;
+  box-shadow: none;
+  color: var(--zellige-red-deep);
+}
+.dashboard-zellige-home .dashboard-cta-primary svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; }
+.dashboard-zellige-home .dashboard-cta-secondary {
+  color: var(--zellige-red-deep);
+  background: rgba(255, 255, 255, .75);
+  border: 1px solid rgba(201, 162, 39, .45);
+}
+.dashboard-zellige-home .dashboard-cta-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--zellige-gold);
+  color: var(--zellige-red-deep);
 }
 
-.card-header .bilingue .arabe,
-.card-header .bilingue-inline .arabe {
-  color: #F3E7C9;
+/* Pied de hero */
+.dashboard-zellige-home .dashboard-hero-footnote {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: .7rem;
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(201, 162, 39, .3);
+  font-size: .78rem;
+  color: var(--zellige-muted);
 }
-
-.table {
-  --bs-table-color: var(--zellige-ink);
-  --bs-table-bg: var(--zellige-white);
-  --bs-table-border-color: #E7D8B8;
-  --bs-table-hover-color: var(--zellige-ink);
-  --bs-table-hover-bg: #F5ECD6;
-  color: var(--zellige-ink);
+.dashboard-zellige-home .dashboard-footnote-rule {
+  width: 34px;
+  height: 1px;
+  background: var(--zellige-gold);
 }
-
-.table thead th {
-  color: var(--zellige-white);
-  background: var(--zellige-red);
-  border-color: #A75358;
-  white-space: nowrap;
-}
-
-.table td,
-.table th {
-  vertical-align: middle;
-}
-
-.badge.statut-planifiee,
-.badge.bg-info,
-.badge.text-bg-info {
-  color: var(--zellige-white) !important;
-  background-color: var(--zellige-blue) !important;
-}
-
-.badge.statut-en_cours,
-.badge.bg-success,
-.badge.text-bg-success {
-  color: var(--zellige-white) !important;
-  background-color: var(--zellige-green) !important;
-}
-
-.badge.statut-terminee,
-.badge.bg-secondary,
-.badge.text-bg-secondary {
-  color: var(--zellige-white) !important;
-  background-color: var(--zellige-ink) !important;
-}
-
-.badge.statut-annulee,
-.badge.bg-danger,
-.badge.text-bg-danger {
-  color: var(--zellige-white) !important;
-  background-color: var(--zellige-red) !important;
-}
-
-.badge.bg-warning,
-.badge.text-bg-warning {
-  color: #2F2312 !important;
-  background-color: var(--zellige-gold) !important;
-}
-
-.btn-primary,
-.btn-danger {
-  color: var(--zellige-white);
-  border-color: var(--zellige-red);
-  background: var(--zellige-red);
-}
-
-.btn-primary:hover,
-.btn-danger:hover {
-  color: var(--zellige-white);
-  border-color: #5E0E15;
-  background: #5E0E15;
-}
-
-.btn-success {
-  color: var(--zellige-white);
-  border-color: var(--zellige-green);
-  background: var(--zellige-green);
-}
-
-.btn-info {
-  color: var(--zellige-white);
-  border-color: var(--zellige-blue);
-  background: var(--zellige-blue);
-}
-
-.btn-warning {
-  color: #2F2312;
-  border-color: #A77E12;
+.dashboard-zellige-home .dashboard-footnote-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
   background: var(--zellige-gold);
 }
 
-.btn-secondary {
-  color: var(--zellige-white);
-  border-color: #594832;
-  background: #594832;
+/* Diviseur */
+.dashboard-zellige-home .dashboard-divider { margin: var(--dz-gap) 0; }
+.dashboard-zellige-home .dashboard-divider span {
+  background: linear-gradient(90deg, transparent, var(--zellige-sand), transparent);
 }
 
-.btn-outline-primary,
-.btn-outline-secondary,
-.btn-outline-success,
-.btn-outline-danger,
-.btn-outline-info {
-  background: var(--zellige-white);
+/* Bento KPI : grille asymétrique aérée */
+.dashboard-zellige-home .dashboard-bento-kpis {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--dz-gap);
+  margin-bottom: var(--dz-gap);
 }
+.dashboard-zellige-home .dashboard-bento-kpis > div { grid-column: span 2; min-width: 0; }
+.dashboard-zellige-home .dashboard-bento-kpis > div:nth-child(2),
+.dashboard-zellige-home .dashboard-bento-kpis > div:nth-child(3),
+.dashboard-zellige-home .dashboard-bento-kpis > div:nth-child(4) { grid-column: span 1; }
 
-.btn-outline-primary { color: var(--zellige-red); border-color: var(--zellige-red); }
-.btn-outline-secondary { color: var(--zellige-ink); border-color: var(--zellige-muted); }
-.btn-outline-success { color: var(--zellige-green); border-color: var(--zellige-green); }
-.btn-outline-danger { color: var(--zellige-red); border-color: var(--zellige-red); }
-.btn-outline-info { color: var(--zellige-blue); border-color: var(--zellige-blue); }
-
-.btn-outline-primary:hover,
-.btn-outline-danger:hover {
-  color: var(--zellige-white);
-  background: var(--zellige-red);
+.dashboard-zellige-home .dashboard-bento-kpis .card {
+  height: 100%;
+  border: 1px solid var(--zellige-border);
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .03);
+  transition: transform .35s cubic-bezier(.16, 1, .3, 1), box-shadow .35s ease, border-color .3s ease;
 }
-
-.btn-outline-secondary:hover {
-  color: var(--zellige-white);
-  background: var(--zellige-ink);
+.dashboard-zellige-home .dashboard-bento-kpis > div:first-child .card {
+  background: linear-gradient(135deg, #FFFDF8, #FBF3DF);
+  border-color: rgba(201, 162, 39, .35);
 }
-
-.btn-outline-success:hover {
-  color: var(--zellige-white);
-  background: var(--zellige-green);
+.dashboard-zellige-home .dashboard-bento-kpis > div:hover .card {
+  transform: translateY(-3px);
+  border-color: rgba(201, 162, 39, .55);
+  box-shadow: 0 16px 36px rgba(59, 42, 26, .12);
 }
+.dashboard-zellige-home .dashboard-bento-kpis .stat-card-value { color: #221607; }
+.dashboard-zellige-home .dashboard-bento-kpis .stat-card-title { color: var(--dz-muted); }
 
-.btn-outline-info:hover {
-  color: var(--zellige-white);
-  background: var(--zellige-blue);
+/* Modules du bas */
+.dashboard-zellige-home .card {
+  border: 1px solid var(--zellige-border);
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, .03);
 }
-
-.btn:focus-visible,
-.form-control:focus-visible,
-.form-select:focus-visible,
-.form-check-input:focus-visible,
-a:focus-visible {
-  outline: 3px solid #A77E12;
-  outline-offset: 2px;
-  box-shadow: 0 0 0 3px rgba(255, 253, 248, .9);
-}
-
-.form-control,
-.form-select {
-  color: var(--zellige-ink);
-  border-color: #9C8864;
-  background-color: var(--zellige-white);
-}
-
-.form-control::placeholder {
-  color: #6B5A42;
-  opacity: 1;
-}
-
-.form-label,
-.form-check-label {
+.dashboard-zellige-home .card-header {
+  background: #FBF6EA;
+  border-bottom: 1px solid var(--zellige-border);
+  border-radius: 17px 17px 0 0 !important;
   color: var(--zellige-ink);
 }
-
-.progress {
-  background-color: #E7D8B8;
+.dashboard-zellige-home .text-primary { color: var(--zellige-red) !important; }
+.dashboard-zellige-home .text-success { color: var(--zellige-green) !important; }
+.dashboard-zellige-home .progress-bar { background-color: var(--zellige-green); }
+.dashboard-zellige-home .table thead th {
+  color: var(--zellige-red-deep);
+  border-bottom: 2px solid var(--zellige-border);
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
 }
-
-.progress-bar {
+.dashboard-zellige-home .table-hover tbody tr:hover {
+  background-color: #FBF6EA;
+}
+.dashboard-zellige-home .btn-outline-primary {
+  color: var(--zellige-red);
+  border-color: var(--zellige-red);
+}
+.dashboard-zellige-home .btn-outline-primary:hover,
+.dashboard-zellige-home .btn-outline-primary:focus {
   background-color: var(--zellige-red);
-}
-
-.app-footer {
-  color: var(--zellige-white);
-  border-top: 1px solid var(--zellige-gold);
-  background: var(--zellige-red);
-}
-
-.app-footer .footer-devise,
-.app-footer .bilingue .arabe,
-.app-footer .bilingue-inline .arabe {
-  color: #F3E7C9;
-}
-
-.app-footer .small {
+  border-color: var(--zellige-red);
   color: #FFFDF8;
 }
 
-.alert-warning {
-  color: #3B2A1A;
-  border-color: #C9A227;
-  background: #FFF4CE;
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+  .dashboard-zellige-home .dashboard-bento-kpis { grid-template-columns: repeat(2, 1fr); }
+  .dashboard-zellige-home .dashboard-bento-kpis > div,
+  .dashboard-zellige-home .dashboard-bento-kpis > div:nth-child(n) { grid-column: span 1; }
+  .dashboard-zellige-home .dashboard-bento-kpis > div:first-child { grid-column: span 2; }
 }
-
-.dropdown-menu,
-.list-group-item {
-  color: var(--zellige-ink);
-  background-color: var(--zellige-white);
-  border-color: var(--zellige-border);
-}
-
-@media (max-width: 767.98px) {
-  .dashboard-welcome {
-    align-items: flex-start;
-  }
-
-  .dashboard-logo-arch {
-    flex-basis: 116px;
-    min-height: 132px;
-  }
-
-  .dashboard-logo {
-    max-width: 78px;
-  }
-
-  .dashboard-features {
-    grid-template-columns: 1fr;
-  }
-}
-
 @media (max-width: 575.98px) {
-  .dashboard-hero {
-    padding: 24px 16px 18px;
-  }
-
-  .dashboard-welcome {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .dashboard-welcome > div:last-child {
-    width: 100%;
-  }
-
-  .dashboard-intro .bilingue {
-    align-items: center;
-  }
-
-  .dashboard-feature {
-    min-height: 68px;
-  }
-
-  .table {
-    font-size: .9rem;
-  }
+  .dashboard-zellige-home .dashboard-bento-kpis { grid-template-columns: 1fr; }
+  .dashboard-zellige-home .dashboard-bento-kpis > div,
+  .dashboard-zellige-home .dashboard-bento-kpis > div:first-child { grid-column: span 1; }
+  .dashboard-zellige-home .dashboard-features { justify-content: flex-start; }
+  .dashboard-zellige-home .dashboard-hero-rosette { width: 300px; opacity: .05; }
 }
 
+/* ---------- Footer ---------- */
+.app-footer {
+  color: var(--zellige-muted);
+  border-top: 1px solid var(--zellige-border);
+  background: #FFFFFF;
+}
+.app-footer a { color: var(--zellige-blue); }
+
+/* ---------- Eyebrow (sur-titre hero) ---------- */
+.dashboard-zellige-home .dashboard-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 .6rem;
+}
+.dashboard-zellige-home .dashboard-eyebrow-mark {
+  width: 26px;
+  height: 2px;
+  background: var(--zellige-gold);
+  border-radius: 2px;
+}
+.dashboard-zellige-home .dashboard-eyebrow-label {
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--zellige-gold-deep);
+}
+.dashboard-zellige-home .dashboard-welcome-copy { min-width: 0; }
+
+
+/* ==========================================================================
+   Bouton toggle sidebar — visible, flottant sur la bordure
+   ========================================================================== */
+.sidebar-toggle-float {
+  position: absolute;
+  z-index: 9999;
+  top: 22px;
+  inset-inline-end: -16px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 1px solid var(--zellige-sand);
+  color: #3B2A1A;
+  font-size: .95rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.sidebar-toggle-float:hover,
+.sidebar-toggle-float:focus-visible {
+  background: #FBF3DF;
+  border-color: var(--zellige-gold);
+  box-shadow: 0 6px 16px rgba(138, 106, 27, .2);
+  transform: scale(1.06);
+}
+.sidebar-toggle-float svg {
+  width: 15px;
+  height: 15px;
+  stroke: #3B2A1A;
+  stroke-width: 2.2;
+}
+
+/* ==========================================================================
+   CORRECTIFS FINAUX — Dashboard KPI / Sidebar / Frise (styles forcés)
+   ========================================================================== */
+
+/* ---------- PROBLEME 1 : Cartes KPI ---------- */
+.dashboard-zellige-home .dashboard-bento-kpis {
+  gap: 1.5rem !important;
+}
+.dashboard-zellige-home .dashboard-bento-kpis > div {
+  min-width: 250px;
+}
+.dashboard-zellige-home .stat-card .card-body {
+  padding: 1.5rem !important;
+}
+.dashboard-zellige-home .stat-card-title,
+.dashboard-zellige-home .stat-card .text-muted.small.text-uppercase {
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  color: #4A3A28 !important;
+}
+.dashboard-zellige-home .stat-icon {
+  width: 52px !important;
+  height: 52px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 52px !important;
+  background-color: #F9F6EE !important;
+  color: #06112B !important;
+}
+.dashboard-zellige-home .stat-icon.bg-primary,
+.dashboard-zellige-home .stat-icon.bg-info,
+.dashboard-zellige-home .stat-icon.bg-success,
+.dashboard-zellige-home .stat-icon.bg-warning {
+  background-color: #F9F6EE !important;
+  color: #06112B !important;
+}
+.dashboard-zellige-home .stat-icon svg,
+.dashboard-zellige-home .stat-icon-glyph svg {
+  width: 26px !important;
+  height: 26px !important;
+  stroke: #06112B !important;
+  stroke-width: 2.5 !important;
+  color: #06112B !important;
+}
+
+/* ---------- PROBLEME 2 : Sidebar visible ---------- */
+.sidebar {
+  background-color: #FFFFFF !important;
+  border-right: 2px solid #E5D9C5 !important;
+  z-index: 1000 !important;
+}
+.sidebar-link {
+  color: #3B2A1A !important;
+  opacity: 1 !important;
+}
+.sidebar-link .sidebar-label small,
+.sidebar-label small {
+  color: #6F5B3D !important;
+  opacity: 1 !important;
+}
+.sidebar-toggle-float {
+  display: flex !important;
+  position: absolute !important;
+  right: -20px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 9999 !important;
+  width: 36px !important;
+  height: 36px !important;
+  background-color: #FFFFFF !important;
+  border: 2px solid #C9A227 !important;
+  border-radius: 50% !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+  cursor: pointer !important;
+}
+.sidebar-toggle-float:hover {
+  transform: translateY(-50%) scale(1.08) !important;
+}
+.sidebar-toggle-float svg {
+  color: #7E131B !important;
+  stroke: #7E131B !important;
+}
+
+/* ---------- PROBLEME 3 : Frise or uni ---------- */
+.zellige-ribbon,
+.frise {
+  background: #C9A227 !important;
+  height: 8px !important;
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   CORRECTIFS FINAUX 2 — Logo hero / En-tete tableau
+   ========================================================================== */
+
+/* ---------- PROBLEME 1 : Logo hero trop grand ---------- */
+.dashboard-zellige-home .dashboard-logo {
+  max-width: 120px !important;
+  height: auto !important;
+  width: auto !important;
+}
+.dashboard-zellige-home .dashboard-logo-arch {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 15px !important;
+  min-height: auto !important;
+  overflow: visible !important;
+  width: clamp(120px, 14vw, 170px) !important;
+  aspect-ratio: auto !important;
+  padding: 18px 12px !important;
+}
+.dashboard-zellige-home .dashboard-logo-arch .dashboard-logo-orbit,
+.dashboard-zellige-home .dashboard-logo-orbit-outer,
+.dashboard-zellige-home .dashboard-logo-orbit-inner {
+  display: none !important;
+}
+.dashboard-zellige-home .dashboard-logo-arch .dashboard-seal-number {
+  position: relative !important;
+  z-index: 10 !important;
+  top: auto !important;
+  inset-inline-start: auto !important;
+  margin-top: 10px !important;
+}
+.dashboard-zellige-home .dashboard-logo-caption {
+  position: relative !important;
+  z-index: 10 !important;
+  bottom: auto !important;
+  margin-top: 10px !important;
+}
+
+/* ---------- PROBLEME 2 : En-tete de tableau illisible ---------- */
+.dashboard-zellige-home .table thead th {
+  background-color: #F9F6EE !important;
+  color: #06112B !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  border-bottom: 2px solid #C9A227 !important;
+}
+
+/* ==========================================================================
+   CORRECTIFS FINAUX 3 — Logo hero / Tableau (dernieres specifications)
+   ========================================================================== */
+
+/* ---------- PARTIE 1 : Logo hero ---------- */
+.dashboard-zellige-home .dashboard-seal-number {
+  display: none !important;
+}
+.dashboard-zellige-home .dashboard-logo {
+  max-width: 95% !important;
+  height: auto !important;
+  width: auto !important;
+  object-fit: contain !important;
+  z-index: 1 !important;
+  position: relative !important;
+}
+.dashboard-zellige-home .dashboard-logo-arch {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 15px !important;
+  overflow: visible !important;
+  min-height: 250px !important;
+  width: clamp(140px, 16vw, 200px) !important;
+  aspect-ratio: auto !important;
+}
+.dashboard-zellige-home .dashboard-logo-arch .dashboard-logo-orbit,
+.dashboard-zellige-home .dashboard-logo-orbit-outer,
+.dashboard-zellige-home .dashboard-logo-orbit-inner {
+  display: none !important;
+}
+.dashboard-zellige-home .dashboard-logo-caption {
+  position: relative !important;
+  z-index: 10 !important;
+  margin-top: 10px !important;
+  bottom: auto !important;
+  text-align: center !important;
+}
+
+/* ---------- PARTIE 2 : Tableau ---------- */
+.dashboard-zellige-home .table {
+  border-collapse: collapse !important;
+}
+.dashboard-zellige-home .table thead th {
+  background-color: #FFFDF8 !important;
+  color: #06112B !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  border-bottom: 2px solid #C9A227 !important;
+}
+.dashboard-zellige-home .table thead th,
+.dashboard-zellige-home .table tbody td {
+  border-bottom: 1px solid #222222 !important;
+}
+.dashboard-zellige-home .table tbody td {
+  border-top: 1px solid #222222 !important;
+}
+.dashboard-zellige-home .table tbody tr {
+  background-color: #FFFFFF !important;
+}
+
+/* Global table headers: light gold across every page. */
+.table thead th,
+table thead th,
+.table-light thead th,
+.dashboard-zellige-home .table thead th {
+  background-color: #E8C766 !important;
+  background-image: none !important;
+  color: #3B2A1A !important;
+  font-weight: 700 !important;
+  border-bottom: 2px solid #C9A227 !important;
+}
+
+/* Remove the pale oval behind the dashboard crest. */
+.dashboard-zellige-home .dashboard-logo-arch {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+}
+.dashboard-zellige-home .dashboard-logo-arch::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: 12%;
+  left: 50%;
+  width: 116%;
+  max-width: 230px;
+  aspect-ratio: 1;
+  pointer-events: none;
+  clip-path: polygon(
+    50% 0%, 58% 17%, 72% 5%, 72% 27%, 95% 18%, 82% 39%,
+    100% 50%, 82% 61%, 95% 82%, 72% 73%, 72% 95%, 58% 83%,
+    50% 100%, 42% 83%, 28% 95%, 28% 73%, 5% 82%, 18% 61%,
+    0% 50%, 18% 39%, 5% 18%, 28% 27%, 28% 5%, 42% 17%
+  );
+  background:
+    radial-gradient(circle at 50% 48%, rgba(212, 175, 55, .20), transparent 62%),
+    conic-gradient(from 7.5deg, rgba(212, 175, 55, .05) 0 12.5%, rgba(15, 90, 48, .18) 12.5% 18%, rgba(212, 175, 55, .08) 18% 25%, rgba(201, 162, 39, .2) 25% 31%, rgba(212, 175, 55, .05) 31% 50%, rgba(15, 90, 48, .14) 50% 56%, rgba(212, 175, 55, .08) 56% 75%, rgba(201, 162, 39, .18) 75% 81%, rgba(212, 175, 55, .05) 81% 100%);
+  filter: drop-shadow(0 12px 16px rgba(95, 67, 17, .14));
+  transform: translateX(-50%) translateZ(-24px) rotate(0deg);
+  animation: dashboard-zellige-seal-turn 42s linear infinite;
+}
+.dashboard-zellige-home .dashboard-logo {
+  transform: translateZ(22px);
+  transform-style: preserve-3d;
+  transition: transform .55s cubic-bezier(.2, .75, .25, 1), filter .55s ease;
+  filter: drop-shadow(0 9px 6px rgba(48, 34, 10, .24)) drop-shadow(0 20px 20px rgba(138, 106, 27, .18));
+}
+.dashboard-zellige-home .dashboard-logo-arch:hover .dashboard-logo {
+  transform: translateY(-7px) translateZ(40px) rotateX(4deg) rotateY(-7deg);
+  filter: drop-shadow(0 14px 7px rgba(48, 34, 10, .24)) drop-shadow(0 28px 22px rgba(138, 106, 27, .22));
+}
+.dashboard-zellige-home .dashboard-logo-caption {
+  transform: translateZ(14px);
+}
+@keyframes dashboard-zellige-seal-turn {
+  to { transform: translateX(-50%) translateZ(-24px) rotate(360deg); }
+}
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-  }
+  .dashboard-zellige-home .dashboard-logo-arch::before { animation: none; }
+  .dashboard-zellige-home .dashboard-logo,
+  .dashboard-zellige-home .dashboard-logo-arch:hover .dashboard-logo { transition: none; transform: none; }
+}
+
+/* Global table grid, spacing, and zebra rows. */
+.table,
+table {
+  border-collapse: collapse !important;
+}
+.table th,
+.table td,
+table th,
+table td,
+.dashboard-zellige-home .table th,
+.dashboard-zellige-home .table td {
+  border: 1px solid #D1C7B7 !important;
+  padding: 12px 16px !important;
+}
+.table thead th,
+table thead th,
+.table-light thead th,
+.dashboard-zellige-home .table thead th {
+  border-bottom: 2px solid #C9A227 !important;
+}
+table tbody tr:nth-child(odd),
+table tbody tr:nth-child(odd) > *,
+.dashboard-zellige-home .table tbody tr:nth-child(odd),
+.dashboard-zellige-home .table tbody tr:nth-child(odd) > * {
+  background-color: #FBF9F4 !important;
+}
+table tbody tr:nth-child(even),
+table tbody tr:nth-child(even) > *,
+.dashboard-zellige-home .table tbody tr:nth-child(even),
+.dashboard-zellige-home .table tbody tr:nth-child(even) > * {
+  background-color: #FFFFFF !important;
+}
+
+/* Keep both menu controls visible on the light navigation surfaces. */
+.navbar-moroccan .navbar-toggle {
+  display: inline-grid !important;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0 !important;
+  border: 1px solid #C9A227 !important;
+  border-radius: 10px;
+  background: #FFF9E9 !important;
+  color: #6D1720 !important;
+  font-size: 1.2rem;
+  line-height: 1;
+  opacity: 1 !important;
+  visibility: visible !important;
+  box-shadow: 0 3px 10px rgba(79, 57, 19, .12);
+}
+.navbar-moroccan .navbar-toggle:hover,
+.navbar-moroccan .navbar-toggle:focus-visible {
+  background: #F4EBD2 !important;
+  border-color: #A9821F !important;
+  color: #5C1019 !important;
+}
+.navbar-moroccan .navbar-toggle:focus-visible,
+.sidebar-toggle-float:focus-visible {
+  outline: 3px solid rgba(201, 162, 39, .45);
+  outline-offset: 3px;
+}
+.sidebar-toggle-float {
+  background: #FFF9E9 !important;
+  border: 2px solid #C9A227 !important;
+  color: #6D1720 !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+.sidebar-toggle-float svg {
+  stroke: #6D1720 !important;
+}
+
+/* Formation names get a stable, subject-specific accent and a readable title. */
+.formation-list-page .formation-subject-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-width: 0;
+  padding: .3rem .55rem .3rem .35rem;
+  border-radius: .75rem;
+  background: hsl(var(--subject-hue) 70% 96%);
+  color: #332a22;
+  vertical-align: middle;
+}
+.formation-list-page .formation-subject-title {
+  min-width: 0;
+  color: #332a22;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.formation-list-page .formation-subject-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 2rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: .65rem;
+  background: hsl(var(--subject-hue) 75% 91%);
+  color: hsl(var(--subject-hue) 58% 34%);
+}
+.formation-list-page .formation-subject-icon svg {
+  width: 1.1rem;
+  height: 1.1rem;
 }

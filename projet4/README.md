@@ -4,7 +4,7 @@ Application full-stack : backend Django REST + frontend React (Vite).
 
 ## Démarrage rapide sous Windows
 
-Double-cliquez sur `demarrer.bat` dans le dossier `projet4`. Le script démarre le backend Django avec SQLite et le frontend Vite, puis ouvre l'application dans le navigateur à l'adresse `http://127.0.0.1:5173/`.
+Double-cliquez sur `demarrer.bat` dans le dossier `projet4`. Le script démarre le backend Django connecté à PostgreSQL et le frontend Vite, puis ouvre l'application dans le navigateur à l'adresse `http://127.0.0.1:5173/`.
 
 Node.js, `backend/venv` et `frontend/node_modules` doivent être installés. Si une dépendance manque, suivez les commandes de la section Installation ci-dessous. Les journaux de démarrage sont enregistrés dans `%TEMP%\gestion-formations-app`.
 
@@ -17,10 +17,11 @@ Le fichier source `frontend/logo-original.png` est détouré et recadré avec le
 ```
 projet4/
 ├── backend/
-│   ├── config/            # settings.py, urls.py, wsgi.py, asgi.py, settings_sqlite.py (test sans PostgreSQL)
+│   ├── config/            # settings.py, urls.py, wsgi.py, asgi.py
 │   ├── formations_app/    # models, serializers, views, urls, admin, pagination
 │   │   └── management/commands/seed_data.py
-│   ├── .env
+│   ├── .env               # local, jamais versionne
+│   ├── .env.example
 │   ├── requirements.txt
 │   └── manage.py
 └── frontend/
@@ -37,12 +38,17 @@ projet4/
 
 ## Installation
 
-### 1. PostgreSQL
+### 1. PostgreSQL et variables d'environnement
+
+Depuis une session `psql` d'administration, créez le rôle sans mot de passe en ligne de commande, définissez son mot de passe de façon interactive, puis créez la base :
 
 ```sql
-CREATE USER formations_user WITH PASSWORD 'formations_pass';
-CREATE DATABASE formations_db OWNER formations_user;
+CREATE ROLE votre_utilisateur LOGIN;
+\password votre_utilisateur
+CREATE DATABASE votre_base OWNER votre_utilisateur;
 ```
+
+Dans `backend`, copiez `.env.example` vers `.env`, puis définissez `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` et `DB_PORT` avec les paramètres de votre environnement. Vous pouvez définir `DATABASE_URL` à la place des variables `DB_*`; elle est prioritaire si les deux formats sont renseignés. Le fichier `.env` est ignoré par Git et ne doit pas être partagé.
 
 ### 2. Backend
 
@@ -51,13 +57,24 @@ cd backend
 python -m venv venv
 # Windows : venv\Scripts\activate   |   Linux/Mac : source venv/bin/activate
 pip install -r requirements.txt
+python manage.py check
 python manage.py migrate
 python manage.py seed_data      # données de démonstration
 python manage.py createsuperuser  # optionnel (admin Django)
 python manage.py runserver      # http://localhost:8000
 ```
 
-> Sans PostgreSQL, vous pouvez tester avec SQLite : `set DJANGO_SETTINGS_MODULE=config.settings_sqlite` puis `python manage.py migrate && python manage.py seed_data && python manage.py runserver`.
+La configuration normale exige PostgreSQL et échoue clairement si les variables de connexion manquent. Pour vérifier la connexion avec une requête simple :
+
+```bash
+python manage.py shell -c "from django.db import connection; c=connection.cursor(); c.execute('SELECT 1'); print(c.fetchone()[0])"
+```
+
+Les migrations créent notamment `Formation`, `Participant`, `Inscription`, `AffectationFormateur` et `Presence`. Les inscriptions ont une clé étrangère vers la formation et le participant, avec unicité du couple formation-participant. Les présences dépendent d'une inscription. Le projet ne définit pas de modèle distinct pour les sessions ou les groupes.
+
+Pour lancer les tests avec PostgreSQL : `python manage.py test`. Django crée une base de test temporaire; l'utilisateur PostgreSQL doit donc avoir le droit de créer une base.
+
+Si PostgreSQL n'est pas disponible, lancez `python manage.py test --settings=config.settings_sqlite`. Cette configuration SQLite en mémoire est explicite et sert aux tests locaux; elle ne valide pas le comportement spécifique à PostgreSQL.
 
 ### 3. Frontend
 

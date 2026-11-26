@@ -18,3 +18,13 @@ export function supprimerParticipant(id) {
 export function tauxPresenceParticipant(id) {
   return api.get(`/participants/${id}/taux-presence/`)
 }
+export function importerParticipants(fichier) {
+  const form = new FormData()
+  form.append('fichier', fichier)
+  return api.post('/participants/importer-csv/', form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
+}
+export function exporterParticipants() {
+  return api.get('/export/participants/', { params: { export_format: 'xlsx' }, responseType: 'blob' })
+}

@@ -15,6 +15,9 @@ export function modifierInscription(id, data) {
 export function annulerInscription(id) {
   return api.post(`/inscriptions/${id}/annuler/`)
 }
+export function reactiverInscription(id) {
+  return api.post(`/inscriptions/${id}/reactiver/`)
+}
 export function supprimerInscription(id) {
   return api.delete(`/inscriptions/${id}/`)
 }

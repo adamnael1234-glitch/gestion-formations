@@ -14,6 +14,8 @@ import Bilingue from '../components/Bilingue'
 import { texte } from '../i18n/textes'
 import { formatDate } from '../utils/format'
 import { messageErreur } from '../api/axios'
+import { exporterEntite } from '../api/exportService'
+import FormationSubjectLabel from '../components/FormationSubjectLabel'
 
 export default function FormationList() {
   const [data, setData] = useState({ results: [], count: 0 })
@@ -100,11 +102,16 @@ export default function FormationList() {
   }
 
   return (
-    <div>
+    <div className="formation-list-page">
       <PageHeader
         titleKey="page.formations.titre"
         subtitleKey="page.formations.sousTitre"
-        actions={<Link to="/formations/nouvelle" className="btn btn-primary">+ {texte('nav.nouvelleFormation')}</Link>}
+        actions={(
+          <div className="d-flex gap-2">
+            <button className="btn btn-outline-primary" onClick={() => exporterEntite('formations').catch(e => setErreur(messageErreur(e)))}>{texte('participant.exporter')}</button>
+            <Link to="/formations/nouvelle" className="btn btn-primary">+ {texte('nav.nouvelleFormation')}</Link>
+          </div>
+        )}
       />
 
       {erreur && <Alert type="danger" message={erreur} onClose={() => setErreur('')} />}
@@ -143,7 +150,9 @@ export default function FormationList() {
                   return (
                     <tr key={f.id}>
                       <td>
-                        <Link to={`/formations/${f.id}`} className="text-decoration-none fw-semibold">{f.titre}</Link>
+                        <Link to={`/formations/${f.id}`} className="text-decoration-none fw-semibold">
+                          <FormationSubjectLabel id={f.id} titre={f.titre} />
+                        </Link>
                         {f.formateurs?.length > 0 && (
                           <div className="text-muted small">
                             {f.formateurs.map(fo => `${fo.prenom} ${fo.nom}`).join(', ')}

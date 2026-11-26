@@ -3,6 +3,7 @@ import { Modal, Button } from 'react-bootstrap'
 import {
   listerParticipants, creerParticipant, modifierParticipant,
   supprimerParticipant, tauxPresenceParticipant,
+  importerParticipants, exporterParticipants,
 } from '../api/participantService'
 import { useDebounce } from '../hooks/useDebounce'
 import Loader from '../components/Loader'
@@ -81,8 +82,42 @@ export default function ParticipantList() {
       setASupprimer(null)
       charger()
     } catch (e) {
-      setErreur(messageErreur(e))
+      const detail = e.response?.data?.detail
+      setErreur(detail === 'participant_non_supprimable'
+        ? texte('participant.nonSupprimable')
+        : messageErreur(e))
       setASupprimer(null)
+    }
+  }
+
+  const exporter = async () => {
+    try {
+      const r = await exporterParticipants()
+      const url = URL.createObjectURL(r.data)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'participants.xlsx'
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (e) {
+      setErreur(messageErreur(e))
+    }
+  }
+
+  const importer = async (e) => {
+    const fichier = e.target.files?.[0]
+    e.target.value = ''
+    if (!fichier) return
+    try {
+      const r = await importerParticipants(fichier)
+      const d = r.data
+      setSucces(`${d.crees} ${texte('import.resume')} · ${d.doublons} ${texte('import.doublons')} · ${d.erreurs.length} ${texte('import.erreurs')}`)
+      charger()
+    } catch (err) {
+      const erreursFichier = err.response?.data?.erreurs
+      setErreur(erreursFichier?.length ? erreursFichier.join(' · ') : messageErreur(err))
     }
   }
 
@@ -100,14 +135,20 @@ export default function ParticipantList() {
       <PageHeader
         titleKey="page.participants.titre"
         subtitleKey="page.participants.sousTitre"
-        actions={<button className="btn btn-primary" onClick={() => ouvrirModal()}>+ {texte('common.ajouter')}</button>}
+        actions={(
+          <div className="d-flex gap-2">
+            <button className="btn btn-outline-primary" onClick={exporter}>{texte('participant.exporter')}</button>
+            <button className="btn btn-outline-secondary" onClick={() => document.getElementById('csv-import').click()}>{texte('participant.importer')}</button>
+            <input id="csv-import" type="file" accept=".csv" className="d-none" onChange={importer} />
+            <button className="btn btn-primary" onClick={() => ouvrirModal()}>+ {texte('common.ajouter')}</button>
+          </div>
+        )}
       />
 
       {erreur && <Alert type="danger" message={erreur} onClose={() => setErreur('')} />}
       {succes && <Alert type="success" message={succes} onClose={() => setSucces('')} />}
 
-      <SearchBar value={search} onChange={setSearch} placeholder={`${texte('common.rechercher')} — ${texte('page.participants.titre')}…`} className="mb-3" />
-
+      <SearchBar value={search} onChange={setSearch} placeholder={`${texte('common.rechercher')} — ${texte('page.participants.titre')}…`} className="mb-2" />
       {loading ? <Loader /> : (
         <>
           <div className="table-responsive">
@@ -133,7 +174,7 @@ export default function ParticipantList() {
                     <td className="text-nowrap">
                       <button className="btn btn-sm btn-outline-info me-1" onClick={() => voirTaux(p)}>{texte('champ.tauxPresence')}</button>
                       <button className="btn btn-sm btn-outline-secondary me-1" onClick={() => ouvrirModal(p)}>{texte('common.modifier')}</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => setASupprimer(p)}>{texte('common.supprimer')}</button>
+                      <button className="btn btn-sm btn-outline-danger" onClick={() => setASupprimer(p)} disabled={p.nb_inscriptions > 0} title={p.nb_inscriptions > 0 ? texte('participant.nonSupprimable') : ''}>{texte('common.supprimer')}</button>
                     </td>
                   </tr>
                 ))}

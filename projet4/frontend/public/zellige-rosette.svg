@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="zellige-navy-to-teal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06112B"/>
+      <stop offset="30%" stop-color="#0D224D"/>
+      <stop offset="60%" stop-color="#284B70"/>
+      <stop offset="100%" stop-color="#317B7D"/>
+    </linearGradient>
+    <linearGradient id="zellige-gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9A227"/>
+      <stop offset="50%" stop-color="#E8C766"/>
+      <stop offset="100%" stop-color="#C9A227"/>
+    </linearGradient>
+    <linearGradient id="zellige-red" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#7E131B"/>
+      <stop offset="50%" stop-color="#A81E27"/>
+      <stop offset="100%" stop-color="#7E131B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer decorative ring -->
+  <circle cx="256" cy="256" r="248" stroke="url(#zellige-gold)" stroke-width="2" fill="none" opacity="0.3"/>
+  <circle cx="256" cy="256" r="235" stroke="url(#zellige-navy-to-teal)" stroke-width="1.5" fill="none" opacity="0.5"/>
+
+  <!-- 16-pointed star outer ring -->
+  <g stroke="url(#zellige-navy-to-teal)" stroke-width="1.5" fill="none" opacity="0.6">
+    <path d="M256 12 L298 40 L349 31 L378 73 L428 83 L439 134 L481 163 L472 213 L500 256 L472 299 L481 349 L439 378 L428 428 L378 439 L349 481 L298 472 L256 500 L213 472 L163 481 L134 439 L83 428 L73 378 L31 349 L40 299 L12 256 L40 213 L31 163 L83 134 L73 83 L134 73 L163 31 L213 40 Z"/>
+  </g>
+
+  <!-- Second ring - gold -->
+  <g stroke="url(#zellige-gold)" stroke-width="1.5" fill="none" opacity="0.7">
+    <path d="M256 62 L288 93 L330 77 L348 118 L393 119 L394 164 L435 182 L419 224 L450 256 L419 288 L435 330 L394 348 L393 393 L348 394 L330 435 L288 419 L256 450 L224 419 L182 435 L164 394 L119 393 L118 348 L77 330 L93 288 L62 256 L93 224 L77 182 L118 164 L119 119 L164 118 L182 77 L224 93 Z"/>
+  </g>
+
+  <!-- 16 petals - navy -->
+  <g id="petal-navy">
+    <path d="M256 63 L269 93 L256 117 L243 93 Z" fill="#06112B"/>
+    <path d="M256 121 L263 137 L256 151 L249 137 Z" fill="#FFFFFF" opacity="0.2"/>
+    <path d="M256 124 L259 137 L256 145 L253 137 Z" fill="#317B7D" opacity="0.6"/>
+  </g>
+
+  <!-- Rotate 16 times for 16 petals -->
+  <use href="#petal-navy" transform="rotate(22.5 256 256)"/>
+  <use href="#petal-navy" transform="rotate(45 256 256)"/>
+  <use href="#petal-navy" transform="rotate(67.5 256 256)"/>
+  <use href="#petal-navy" transform="rotate(90 256 256)"/>
+  <use href="#petal-navy" transform="rotate(112.5 256 256)"/>
+  <use href="#petal-navy" transform="rotate(135 256 256)"/>
+  <use href="#petal-navy" transform="rotate(157.5 256 256)"/>
+  <use href="#petal-navy" transform="rotate(180 256 256)"/>
+  <use href="#petal-navy" transform="rotate(202.5 256 256)"/>
+  <use href="#petal-navy" transform="rotate(225 256 256)"/>
+  <use href="#petal-navy" transform="rotate(247.5 256 256)"/>
+  <use href="#petal-navy" transform="rotate(270 256 256)"/>
+  <use href="#petal-navy" transform="rotate(292.5 256 256)"/>
+  <use href="#petal-navy" transform="rotate(315 256 256)"/>
+  <use href="#petal-navy" transform="rotate(337.5 256 256)"/>
+
+  <!-- Large 16-pointed star - navy -->
+  <path d="M256.0,128.0L275.1,159.9L305.0,137.7L310.4,174.5L346.5,165.5L337.5,201.6L374.3,207.0L352.1,236.9L384.0,256.0L352.1,275.1L374.3,305.0L337.5,310.4L346.5,346.5L310.4,337.5L305.0,374.3L275.1,352.1L256.0,384.0L236.9,352.1L207.0,374.3L201.6,337.5L165.5,346.5L174.5,310.4L137.7,305.0L159.9,275.1L128.0,256.0L159.9,236.9L137.7,207.0L174.5,201.6L201.6,174.5L207.0,137.7L236.9,159.9Z" fill="url(#zellige-navy-to-teal)" opacity="0.8"/>
+
+  <!-- Medium 16-pointed star - teal -->
+  <path d="M256.0,180.0L269.5,205.8L294.0,190.2L292.8,219.2L321.8,218.0L306.2,242.5L332.0,256.0L306.2,269.5L321.8,294.0L292.8,292.8L294.0,321.8L269.5,306.2L256.0,332.0L242.5,306.2L218.0,321.8L219.2,292.8L190.2,294.0L205.8,269.5L180.0,256.0L205.8,242.5L190.2,218.0L219.2,219.2L218.0,190.2L242.5,205.8Z" fill="url(#zellige-gold)" opacity="0.6"/>
+
+  <!-- Center circle -->
+  <circle cx="256" cy="256" r="42" fill="url(#zellige-gold)" opacity="0.3"/>
+  <circle cx="256" cy="256" r="35" fill="url(#zellige-navy-to-teal)" opacity="0.5"/>
+  <circle cx="256" cy="256" r="27" fill="url(#zellige-gold)" opacity="0.2"/>
+
+  <!-- Center 8-pointed star -->
+  <path d="M256 239 L261 251 L273 256 L261 261 L256 273 L251 261 L239 256 L251 251 Z" fill="#06112B" opacity="0.9"/>
+  <path d="M256 242 L260 251 L270 256 L260 261 L256 270 L252 261 L242 256 L252 251 Z" fill="url(#zellige-gold)" opacity="0.5"/>
+</svg>

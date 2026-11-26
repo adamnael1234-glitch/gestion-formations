@@ -14,6 +14,7 @@ import PageHeader from '../components/PageHeader'
 import Bilingue from '../components/Bilingue'
 import { texte } from '../i18n/textes'
 import { messageErreur, extraireErreurs } from '../api/axios'
+import { exporterEntite } from '../api/exportService'
 
 const vide = { nom: '', prenom: '', email: '', telephone: '', specialite: '' }
 const champs = [
@@ -96,7 +97,12 @@ export default function FormateurList() {
       <PageHeader
         titleKey="page.formateurs.titre"
         subtitleKey="page.formateurs.sousTitre"
-        actions={<button className="btn btn-primary" onClick={() => ouvrirModal()}>+ {texte('common.ajouter')}</button>}
+        actions={(
+          <div className="d-flex gap-2">
+            <button className="btn btn-outline-primary" onClick={() => exporterEntite('formateurs').catch(e => setErreur(messageErreur(e)))}>{texte('participant.exporter')}</button>
+            <button className="btn btn-primary" onClick={() => ouvrirModal()}>+ {texte('common.ajouter')}</button>
+          </div>
+        )}
       />
 
       {erreur && <Alert type="danger" message={erreur} onClose={() => setErreur('')} />}

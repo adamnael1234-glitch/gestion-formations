@@ -148,6 +148,10 @@ export const textes = {
   'message.participantAjoute': { fr: 'Participant ajouté.', ar: 'تمت إضافة المشارك.' },
   'message.participantModifie': { fr: 'Participant modifié.', ar: 'تم تعديل المشارك.' },
   'message.participantSupprime': { fr: 'Participant supprimé.', ar: 'تم حذف المشارك.' },
+  'presence.exporterExcel': { fr: 'Exporter en Excel', ar: '\u062a\u0635\u062f\u064a\u0631 Excel' },
+  'presence.telechargement': { fr: 'Pr\u00e9paration du rapport...', ar: '\u062c\u0627\u0631\u064a \u062a\u062c\u0647\u064a\u0632 \u0627\u0644\u062a\u0642\u0631\u064a\u0631...' },
+  'presence.rapportTelecharge': { fr: 'Rapport Excel t\u00e9l\u00e9charg\u00e9.', ar: '\u062a\u0645 \u062a\u0646\u0632\u064a\u0644 \u062a\u0642\u0631\u064a\u0631 Excel.' },
+  'presence.totalParticipants': { fr: 'participants', ar: '\u0627\u0644\u0645\u0634\u0627\u0631\u0643\u0648\u0646' },
   'message.presencesEnregistrees': { fr: 'Présences enregistrées.', ar: 'تم حفظ الحضور.' },
 
   'vide.aucuneFormation': { fr: 'Aucune formation trouvée.', ar: 'لم يتم العثور على تكوين.' },
@@ -217,6 +221,46 @@ export const textes = {
     ar: 'إلغاء هذا التكوين؟ لن يقبل تسجيلات جديدة.',
   },
   'message.formationAnnulee': { fr: 'Formation annulée.', ar: 'تم إلغاء التكوين.' },
+
+  'auth.loginTitre': { fr: 'Connexion', ar: 'تسجيل الدخول' },
+  'auth.setupTitre': { fr: 'Création du compte administrateur', ar: 'إنشاء حساب المسؤول' },
+  'auth.username': { fr: "Nom d'utilisateur", ar: 'اسم المستخدم' },
+  'auth.password': { fr: 'Mot de passe', ar: 'كلمة المرور' },
+  'auth.email': { fr: 'Email', ar: 'البريد الإلكتروني' },
+  'auth.seConnecter': { fr: 'Se connecter', ar: 'تسجيل الدخول' },
+  'auth.creerCompte': { fr: 'Créer le compte', ar: 'إنشاء الحساب' },
+  'auth.demarrer': { fr: 'Démarrer', ar: 'بدء' },
+  'auth.deconnexion': { fr: 'Déconnexion', ar: 'تسجيل الخروج' },
+  'auth.oublie': { fr: "Mot de passe oublié ? Contactez l'administrateur.", ar: 'نسيت كلمة المرور؟ اتصل بالمسؤول.' },
+
+  'participant.nonSupprimable': {
+    fr: 'Suppression impossible : ce participant possède des inscriptions.',
+    ar: 'لا يمكن الحذف: هذا المشارك لديه تسجيلات.',
+  },
+  'participant.importer': { fr: 'Importer CSV', ar: 'استيراد CSV' },
+  'participant.exporter': { fr: 'Exporter Excel', ar: 'تصدير Excel' },
+  'import.choisirFichier': { fr: 'Choisir un fichier CSV', ar: 'اختيار ملف CSV' },
+  'import.enCours': { fr: 'Import en cours…', ar: 'جارٍ الاستيراد…' },
+  'import.resume': {
+    fr: 'créés',
+    ar: 'تم إنشاؤها',
+  },
+  'import.doublons': {
+    fr: 'doublons ignorés',
+    ar: 'تم تجاهل التكرارات',
+  },
+  'import.erreurs': {
+    fr: 'erreurs',
+    ar: 'أخطاء',
+  },
+
+  'inscription.reactiver': { fr: 'Réactiver', ar: 'إعادة تفعيل' },
+  'inscription.confirmerReactivation': {
+    fr: 'Réactiver cette inscription ?',
+    ar: 'إعادة تفعيل هذا التسجيل؟',
+  },
+  'message.inscriptionModifiee': { fr: 'Inscription modifiée avec succès.', ar: 'تم تعديل التسجيل بنجاح.' },
+  'message.inscriptionReactivee': { fr: 'Inscription réactivée.', ar: 'تمت إعادة تفعيل التسجيل.' },
 }
 
 export function texte(cle, langue = 'fr') {

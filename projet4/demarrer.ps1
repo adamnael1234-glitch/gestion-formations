@@ -22,7 +22,7 @@ $migDir      = Join-Path $backendDir 'formations_app\migrations'
 $dbFile      = Join-Path $backendDir 'db.sqlite3'
 $pythonExe   = Join-Path $backendDir 'venv\Scripts\python.exe'
 $siteUrl     = 'http://127.0.0.1:8000/'
-$apiCheck    = 'http://127.0.0.1:8000/api/formations/'
+$apiCheck    = 'http://127.0.0.1:8000/api/auth/csrf/'
 
 New-Item -ItemType Directory -Force -Path $cacheDir, $logDir | Out-Null
 
@@ -62,10 +62,17 @@ function Test-TcpPort([int]$port, [int]$timeoutMs = 200) {
 }
 
 function Test-AppHttp {
+    # Invoke-WebRequest leve une exception sur 4xx/5xx : une reponse HTTP
+    # d'erreur prouve quand meme que le serveur repond -> on l'accepte.
     try {
         $r = Invoke-WebRequest -Uri $apiCheck -UseBasicParsing -TimeoutSec 2
         return ($r.StatusCode -ge 200 -and $r.StatusCode -lt 500)
-    } catch { return $false }
+    } catch {
+        $code = $null
+        try { $code = [int]$_.Exception.Response.StatusCode } catch {}
+        if ($code -and $code -lt 500) { return $true }
+        return $false
+    }
 }
 
 function Get-PortProcessId([int]$port) {
@@ -276,7 +283,8 @@ try {
         $tail = @()
         $tail += Get-Content $backendLog -Tail 30 -ErrorAction SilentlyContinue
         $tail += Get-Content $backendErr -Tail 30 -ErrorAction SilentlyContinue
-        Set-Content -Path $dump -Value $tail -Encoding UTF8
+        try { Set-Content -Path $dump -Value $tail -Encoding UTF8 -ErrorAction Stop }
+        catch { Set-Content -Path ($dump + '.log') -Value $tail -Encoding UTF8 -ErrorAction SilentlyContinue }
         Fail "Le site n'a pas demarre en 30s.`nVoir logs\dernier_echec.txt et logs\backend-error.log"
     }
 

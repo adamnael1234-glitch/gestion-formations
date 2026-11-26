@@ -1,8 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { listerFormations } from '../api/formationService'
-import { listerPresences, creerPresence, modifierPresence } from '../api/presenceService'
-import { participantsFormation } from '../api/formationService'
+import { listerPresences, modifierPresence, initialiserPresences, exporterRapportPresences } from '../api/presenceService'
 import Loader from '../components/Loader'
 import Alert from '../components/Alert'
 import Pagination from '../components/Pagination'
@@ -18,11 +17,9 @@ export default function PresenceManagement() {
   const [formations, setFormations] = useState([])
   const [formationId, setFormationId] = useState('')
   const [dateSeance, setDateSeance] = useState('')
-  const [inscrits, setInscrits] = useState([])
-  const [presencesMap, setPresencesMap] = useState({})
-  const [saisie, setSaisie] = useState({})
+  const [seance, setSeance] = useState(null)
   const [loading, setLoading] = useState(false)
-  const [saving, setSaving] = useState(false)
+  const [exporting, setExporting] = useState(false)
   const [erreur, setErreur] = useState('')
   const [succes, setSucces] = useState('')
 
@@ -33,6 +30,8 @@ export default function PresenceManagement() {
   const [filtreStatut, setFiltreStatut] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editFormData, setEditFormData] = useState({ present: true, observation: '' })
+  const [editingSessionId, setEditingSessionId] = useState(null)
+  const [sessionDraft, setSessionDraft] = useState({ present: true, observation: '' })
   const [savingInline, setSavingInline] = useState(false)
 
   const formationStats = getFormationStats(formations)
@@ -65,88 +64,97 @@ export default function PresenceManagement() {
   useEffect(() => { chargerHistorique() }, [chargerHistorique])
 
   useEffect(() => {
-    if (!formationId || !dateSeance) {
-      setInscrits([])
-      setPresencesMap({})
-      return
+    if (!formationId || !dateSeance || formationVide) {
+      setSeance(null)
+      setEditingSessionId(null)
+      return undefined
     }
+
+    let active = true
     setLoading(true)
-    Promise.all([
-      participantsFormation(formationId).catch(e => {
-        setErreur(messageErreur(e))
-        return { data: [] }
-      }),
-      listerPresences({ inscription__formation: formationId, date_seance: dateSeance, page_size: 200 })
-        .catch(() => ({ data: { results: [] } })),
-    ])
-      .then(([ins, pres]) => {
-        const liste = ins.data || []
-        const presencesJour = pres.data?.results || []
-        setInscrits(liste)
-        const map = {}
-        presencesJour.forEach(p => { map[p.inscription.id] = p })
-        setPresencesMap(map)
-        // (Re)initialise la saisie : pré-remplit depuis les présences existantes
-        const next = {}
-        liste.forEach(item => {
-          const pid = item.participant.id
-          const presExistante = presencesJour.find(p => p.inscription.participant.id === pid)
-          next[pid] = presExistante
-            ? { present: presExistante.present, observation: presExistante.observation || '' }
-            : { present: true, observation: '' }
-        })
-        setSaisie(next)
+    setErreur('')
+    setSeance(null)
+    initialiserPresences({ formation_id: Number(formationId), date_seance: dateSeance })
+      .then(response => {
+        if (active) setSeance(response.data)
       })
-      .finally(() => setLoading(false))
-  }, [formationId, dateSeance])
+      .catch(error => {
+        if (active) setErreur(messageErreur(error))
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
 
-  const majSaisie = (participantId, champ, valeur) => {
-    setSaisie(prev => ({
-      ...prev,
-      [participantId]: { ...prev[participantId], [champ]: valeur },
-    }))
-  }
+    return () => { active = false }
+  }, [formationId, dateSeance, formationVide])
 
-  const enregistrer = async () => {
-    setSaving(true)
+  const sauvegarderPresenceSeance = async id => {
+    setSavingInline(true)
     setErreur('')
     setSucces('')
     try {
-      const resultats = await Promise.all(inscrits.map(async item => {
-        const pid = item.participant.id
-        const s = saisie[pid]
-        if (!s) return null
-        const existante = presencesMap[item.inscription_id]
-        try {
-          const response = existante
-            ? await modifierPresence(existante.id, { present: s.present, observation: s.observation })
-            : await creerPresence({
-                inscription_id: item.inscription_id,
-                date_seance: dateSeance,
-                present: s.present,
-                observation: s.observation,
-              })
-          return { response }
-        } catch (error) {
-          return { error }
+      const response = await modifierPresence(id, {
+        present: sessionDraft.present,
+        observation: sessionDraft.observation,
+      }, { params: { 'inscription__formation': formationId } })
+      setSeance(previous => {
+        if (!previous) return previous
+        const results = previous.results.map(presence => presence.id === id ? response.data : presence)
+        const presents = results.filter(presence => presence.present).length
+        const total = results.length
+        return {
+          ...previous,
+          results,
+          presents,
+          absents: total - presents,
+          taux_presence_global: total ? Math.round((presents / total) * 10000) / 100 : 0,
         }
-      }))
-      setPresencesMap(prev => {
-        const next = { ...prev }
-        resultats.forEach(resultat => {
-          const presence = resultat?.response?.data
-          if (presence?.inscription?.id) next[presence.inscription.id] = presence
-        })
-        return next
       })
-      const echec = resultats.find(resultat => resultat?.error)
-      if (echec) throw echec.error
+      setEditingSessionId(null)
       setSucces(texte('message.presencesEnregistrees'))
       chargerHistorique()
-    } catch (e) {
-      setErreur(messageErreur(e))
+    } catch (error) {
+      setErreur(messageErreur(error))
     } finally {
-      setSaving(false)
+      setSavingInline(false)
+    }
+  }
+
+  const exporterExcel = async () => {
+    if (!formationId || !dateSeance) return
+    setExporting(true)
+    setErreur('')
+    setSucces('')
+    try {
+      const response = await exporterRapportPresences({
+        formation_id: formationId,
+        date_seance: dateSeance,
+      })
+      const url = URL.createObjectURL(response.data)
+      const lien = document.createElement('a')
+      const nomFormation = (formationSelectionnee?.titre || 'formation')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/gi, '-')
+        .replace(/^-|-$/g, '') || 'formation'
+      lien.href = url
+      lien.download = `rapport-presences-${nomFormation}-${dateSeance}.xlsx`
+      document.body.appendChild(lien)
+      lien.click()
+      lien.remove()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+      setSucces(texte('presence.rapportTelecharge'))
+    } catch (error) {
+      let message = messageErreur(error)
+      if (error.response?.data instanceof Blob) {
+        try {
+          const payload = JSON.parse(await error.response.data.text())
+          message = payload.detail || message
+        } catch { /* garder le message generique */ }
+      }
+      setErreur(message)
+    } finally {
+      setExporting(false)
     }
   }
 
@@ -221,8 +229,8 @@ export default function PresenceManagement() {
               )}
             </div>
             <div className="col-md-4">
-              <button className="btn btn-primary w-100" disabled={!formationId || !dateSeance || saving || inscrits.length === 0} onClick={enregistrer}>
-                {saving ? texte('form.enregistrement') : texte('common.enregistrer')}
+              <button className="btn btn-outline-primary w-100" disabled={!formationId || !dateSeance || loading || exporting} onClick={exporterExcel}>
+                {exporting ? texte('presence.telechargement') : texte('presence.exporterExcel')}
               </button>
             </div>
           </div>
@@ -254,42 +262,93 @@ export default function PresenceManagement() {
 
       {formationId && dateSeance && !formationVide && (
         <div className="card shadow-sm mb-4">
-          <div className="card-header"><strong>{texte('champ.dateSeance')} : {formatDate(dateSeance)}</strong> — {inscrits.length} {texte('nav.participants')}</div>
+          <div className="card-header d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <strong>{texte('champ.dateSeance')} : {formatDate(dateSeance)}</strong>
+              <div className="small text-muted">{formationSelectionnee?.titre}</div>
+            </div>
+            <div className="d-flex flex-wrap gap-2 align-items-center">
+              <span className="badge bg-secondary">{seance?.total ?? 0} {texte('presence.totalParticipants')}</span>
+              <span className="badge bg-success">{seance?.presents ?? 0} {texte('champ.present')}</span>
+              <span className="badge bg-danger">{seance?.absents ?? 0} {texte('champ.absent')}</span>
+              <span className="badge bg-primary">{seance?.taux_presence_global ?? 0} %</span>
+            </div>
+          </div>
           {loading ? <Loader /> : (
             <div className="table-responsive">
-              <table className="table">
+              <table className="table table-hover mb-0">
                 <thead>
-                  <tr><th>{texte('champ.participant')}</th><th>{texte('champ.present')}</th><th>{texte('champ.observation')}</th></tr>
+                  <tr>
+                    <th>{texte('champ.dateSeance')}</th>
+                    <th>{texte('champ.participant')}</th>
+                    <th>{texte('champ.formation')}</th>
+                    <th>{texte('champ.statut')}</th>
+                    <th>{texte('champ.observation')}</th>
+                    <th>{texte('champ.tauxPresence')}</th>
+                    <th>{texte('common.actions')}</th>
+                  </tr>
                 </thead>
                 <tbody>
-                  {inscrits.length === 0 && (
-                    <tr><td colSpan="3" className="text-center text-muted py-3"><Bilingue cle="vide.aucunInscritActif" className="bilingue-inline" /></td></tr>
+                  {(seance?.results || []).length === 0 && (
+                    <tr><td colSpan="7" className="text-center text-muted py-3"><Bilingue cle="vide.aucunInscritActif" className="bilingue-inline" /></td></tr>
                   )}
-                  {inscrits.map(item => {
-                    const pid = item.participant.id
-                    const s = saisie[pid] || { present: true, observation: '' }
+                  {(seance?.results || []).map(presence => {
+                    const enEdition = editingSessionId === presence.id
+                    const participant = presence.inscription?.participant
                     return (
-                      <tr key={item.inscription_id}>
-                        <td>{item.participant.prenom} {item.participant.nom}</td>
+                      <tr key={presence.id}>
+                        <td>{formatDate(presence.date_seance)}</td>
+                        <td>{participant ? `${participant.prenom} ${participant.nom}` : '-'}</td>
+                        <td>{presence.inscription?.formation?.titre || formationSelectionnee?.titre || '-'}</td>
                         <td>
-                          <div className="d-flex gap-3">
-                            <div className="form-check">
-                              <input className="form-check-input" type="radio" name={`p-${pid}`}
-                                id={`p-${pid}-present`}
-                                checked={s.present === true} onChange={() => majSaisie(pid, 'present', true)} />
-                              <label className="form-check-label text-success" htmlFor={`p-${pid}-present`}>{texte('champ.present')}</label>
-                            </div>
-                            <div className="form-check">
-                              <input className="form-check-input" type="radio" name={`p-${pid}`}
-                                id={`p-${pid}-absent`}
-                                checked={s.present === false} onChange={() => majSaisie(pid, 'present', false)} />
-                              <label className="form-check-label text-danger" htmlFor={`p-${pid}-absent`}>{texte('champ.absent')}</label>
-                            </div>
-                          </div>
+                          {enEdition ? (
+                            <select
+                              className="form-select form-select-sm"
+                              value={sessionDraft.present ? 'true' : 'false'}
+                              onChange={event => setSessionDraft(previous => ({ ...previous, present: event.target.value === 'true' }))}
+                              aria-label={texte('champ.statut')}
+                            >
+                              <option value="true">{texte('champ.present')}</option>
+                              <option value="false">{texte('champ.absent')}</option>
+                            </select>
+                          ) : presence.present
+                            ? <span className="badge bg-success">{texte('champ.present')}</span>
+                            : <span className="badge bg-danger">{texte('champ.absent')}</span>}
                         </td>
                         <td>
-                          <input className="form-control form-control-sm" value={s.observation}
-                            onChange={e => majSaisie(pid, 'observation', e.target.value)} placeholder={texte('champ.observation')} />
+                          {enEdition ? (
+                            <input
+                              className="form-control form-control-sm"
+                              value={sessionDraft.observation}
+                              maxLength={1000}
+                              onChange={event => setSessionDraft(previous => ({ ...previous, observation: event.target.value }))}
+                              placeholder={texte('champ.observation')}
+                            />
+                          ) : presence.observation || '-'}
+                        </td>
+                        <td><span className="badge bg-light text-dark">{presence.taux_presence ?? 0} %</span></td>
+                        <td>
+                          {enEdition ? (
+                            <div className="d-flex gap-1">
+                              <button type="button" className="btn btn-sm btn-success" disabled={savingInline} onClick={() => sauvegarderPresenceSeance(presence.id)}>
+                                {savingInline ? texte('form.enregistrement') : texte('common.enregistrer')}
+                              </button>
+                              <button type="button" className="btn btn-sm btn-secondary" disabled={savingInline} onClick={() => setEditingSessionId(null)}>
+                                {texte('common.annuler')}
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-sm btn-outline-primary"
+                              onClick={() => {
+                                setEditingSessionId(presence.id)
+                                setSessionDraft({ present: presence.present, observation: presence.observation || '' })
+                              }}
+                            >
+                              {texte('common.modifier')}
+                            </button>
+                          )}
                         </td>
                       </tr>
                     )
@@ -383,6 +442,7 @@ export default function PresenceManagement() {
                           type="text"
                           className="form-control form-control-sm"
                           value={editFormData.observation}
+                          maxLength={1000}
                           onChange={e => setEditFormData(prev => ({ ...prev, observation: e.target.value }))}
                         />
                       ) : (
