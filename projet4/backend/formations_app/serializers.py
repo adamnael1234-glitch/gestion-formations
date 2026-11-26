@@ -125,11 +125,18 @@ class FormationSerializer(serializers.ModelSerializer):
 
 class ParticipantSerializer(serializers.ModelSerializer):
     taux_presence = serializers.SerializerMethodField()
+    nb_inscriptions = serializers.SerializerMethodField()
 
     class Meta:
         model = Participant
-        fields = ['id', 'nom', 'prenom', 'email', 'telephone', 'organisme', 'taux_presence']
-        read_only_fields = ['id', 'taux_presence']
+        fields = ['id', 'nom', 'prenom', 'email', 'telephone', 'organisme', 'taux_presence', 'nb_inscriptions']
+        read_only_fields = ['id', 'taux_presence', 'nb_inscriptions']
+
+    def get_nb_inscriptions(self, obj):
+        nb = getattr(obj, 'nb_inscriptions', None)
+        if nb is None:
+            nb = obj.inscriptions.count()
+        return nb
 
     def get_taux_presence(self, obj):
         presences = Presence.objects.filter(inscription__participant=obj)
@@ -237,6 +244,23 @@ class InscriptionSerializer(serializers.ModelSerializer):
 
 # ---------- Presence ----------
 
+class PresenceSessionSerializer(serializers.Serializer):
+    formation_id = serializers.PrimaryKeyRelatedField(
+        source='formation', queryset=Formation.objects.only('id', 'date_debut', 'date_fin')
+    )
+    date_seance = serializers.DateField()
+
+    def validate(self, attrs):
+        formation = attrs['formation']
+        date_seance = attrs['date_seance']
+        if not formation.date_debut <= date_seance <= formation.date_fin:
+            raise serializers.ValidationError({
+                'date_seance': (
+                    "La date de séance doit être comprise entre le début et la fin de la formation."
+                )
+            })
+        return attrs
+
 class PresenceInscriptionSerializer(serializers.ModelSerializer):
     participant = InscriptionParticipantSerializer(read_only=True)
     formation = serializers.SerializerMethodField()
@@ -260,6 +284,7 @@ class PresenceSerializer(serializers.ModelSerializer):
         queryset=Inscription.objects.select_related('formation', 'participant'),
         source='inscription', write_only=True
     )
+    observation = serializers.CharField(max_length=1000, allow_blank=True, required=False)
     taux_presence = serializers.SerializerMethodField()
 
     class Meta:
@@ -270,10 +295,14 @@ class PresenceSerializer(serializers.ModelSerializer):
     def get_taux_presence(self, obj):
         total = getattr(obj, 'taux_presence_total', None)
         presents = getattr(obj, 'taux_presence_presents', None)
-        if total is None or presents is None:
-            stats = Presence.objects.filter(
-                inscription__participant_id=obj.inscription.participant_id
-            ).aggregate(
+        if self.context.get('refresh_presence_rate') or total is None or presents is None:
+            presences = Presence.objects.filter(
+                inscription__participant_id=obj.inscription.participant_id,
+            )
+            formation_id = self.context.get('formation_id')
+            if formation_id:
+                presences = presences.filter(inscription__formation_id=formation_id)
+            stats = presences.aggregate(
                 total=Count('id'),
                 presents=Count('id', filter=Q(present=True)),
             )
